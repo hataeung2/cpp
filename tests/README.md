@@ -8,13 +8,23 @@ All commands run from the repository root. On Linux write `python3` instead of `
 
 | Kind (CTest label) | What it checks | Where | Name in CTest |
 |---|---|---|---|
-| `unit` | one component, one behaviour | `tests/<module>/test_<name>.cpp` → program `atugcc_tests` | `AllTests` (every unit test in one process), plus `ScenarioStepFatalStops`, `ScenarioStepNonFatalContinues`, `ScenarioStepFatalBefore` (the step helper's own failure checks, each in its own process) |
+| `unit` | one component, one behaviour | `tests/<module>/test_<name>.cpp` → program `atugcc_tests` | `AllTests` (every unit test in one process), plus `ScenarioStepFatalStops`, `ScenarioStepNonFatalContinues`, `ScenarioStepFatalBefore` (the step helper's own failure checks, each in its own process), and `compile_fail.<name>` (compile-fail checks, below) |
 | `scenario` | one flow a library user goes through, in named steps, with public headers only | `tests/scenario/scenario_<flow>.cpp` → program `atugcc_scenarios` | `scenario.<Suite>.<Name>`, **one process per scenario** |
 | `probe` | something that needs a process to crash, be killed, start again or get a special environment | a probe program plus a checking script (`tests/core/check_crash_dump.py` …) | its own name: `CrashDump`, `LogMap`, `TraceStream`, `DumpPrepare_*` … |
 
 Lessons add their own tests: `lesson.<id>` with label `lesson` (and `long` for long-running ones). A lesson with `gtest = true` is itself a GoogleTest program and can use the step helper below; the lesson [`testing`](../lessons/tracks/essentials/testing/README.en.md) is a tutorial for this page's tools (GoogleTest, CTest, reports). Its tests are learning material, not one of the three kinds here.
 
 Why scenarios get a process each: some library settings are made once per process (`configureLogBuffers`, the `ATUGCC_TRACE_OUT` sink, the crash dump target). A fresh process lets every scenario set them up from the start, and lets scenarios run in parallel.
+
+### Compile-fail checks
+Some acceptance criteria say "this code must not compile" (spec [010-11](../docs/specs/010_11_mistake_proof_tools.md)): a call that only one type may make, a forged key, a cleanup that may throw. Each such case is one file `tests/compile_fail/<name>.cpp` whose one `// FORBIDDEN:` line is the code that has to fail; without that line the file builds. A line in [`tests/CMakeLists.txt`](CMakeLists.txt) registers it:
+
+```cmake
+atugcc_compile_fail(pass_key_outsider
+  "PassKey<[^>]*>::PassKey': cannot access private member|calling a private constructor of class 'atugcc::core::PassKey")
+```
+
+The test `compile_fail.<name>` (label `unit`) builds the target through [`compile_fail/run_compile_fail.cmake`](compile_fail/run_compile_fail.cmake) and passes only when all three hold: the build fails; its output matches the regular expression (the MSVC wording and the Clang wording of the expected error, joined by `|`); and every error reported for the file is on the `FORBIDDEN` line. So a build that succeeds, a different error, or an extra error on another line (a broken call that should compile, a warning turned into an error) fails the test, and the reason starts with `COMPILE_FAIL_BAD:` in the output. Find the wording by building the target once on each preset (`build.py --preset <p> --target compile_fail_<name>`). To check a new file, replace its `FORBIDDEN` line by a comment once: the test has to fail with `built`.
 
 ## 2. Running tests
 

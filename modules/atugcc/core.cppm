@@ -11,7 +11,9 @@ module;
 #include "atugcc/core/error.hpp"
 #include "atugcc/core/log_buffer_config.hpp"
 #include "atugcc/core/logger.hpp"
+#include "atugcc/core/pass_key.hpp"
 #include "atugcc/core/ring_buffer.hpp"
+#include "atugcc/core/scope_exit.hpp"
 #include "atugcc/core/timestamp.hpp"
 
 export module atugcc.core;
@@ -34,11 +36,15 @@ using ::atugcc::core::configureLogBuffers;
 using ::atugcc::core::currentLogBufferConfig;
 using ::atugcc::core::LogMapRecovery;
 using ::atugcc::core::recoverLogMaps;
+// pass_key.hpp
+using ::atugcc::core::PassKey;
 // ring_buffer.hpp
 using ::atugcc::core::Level;
 using ::atugcc::core::RingBuffer;
 using ::atugcc::core::DbgBuf;
 using ::atugcc::core::makeRingBuffer;
+// scope_exit.hpp
+using ::atugcc::core::ScopeExit;
 // timestamp.hpp
 using ::atugcc::core::TimeStamp;
 using ::atugcc::core::operator|;

@@ -15,7 +15,7 @@ atugcc/
 ├── main.cpp              # Sample application entry point
 ├── include/
 │   └── atugcc/           # Public API headers representing the logical structure
-│       ├── core/         # Core utilities (RingBuffer, TimeStamp, logging, etc.)
+│       ├── core/         # Core utilities (RingBuffer, TimeStamp, logging, Expected, PassKey, ScopeExit, etc.)
 │       ├── pattern/      # Modern design pattern templates
 │       ├── engine/       # Game engine facades (target `atugcc_engine`, Phase 6; rules: .agent/rules/impl.md §5a)
 │       └── backend/      # (planned, Phase 3) Interfaces for external dependencies

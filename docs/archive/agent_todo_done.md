@@ -19,6 +19,7 @@ DONE tasks. `py -3 .agent/scripts/archive_docs.py` moves a task here from docs/a
 - !DONE | 010-09 | [Logger 스레드별 버퍼와 소비자 스레드: 잠금 없는 기록, 모든 스레드의 crash dump, 실패 유형별 로그 보존](/docs/specs/010_09_logger_thread_buffers.md) — main에 병합, KI-026·027 종료, 공유 Logger p99 4–8스레드 1.1–3.9µs, 처리량 한계 KI-028 (branch: `feature/010-09-logger-thread-buffers`)
   - !DONE | 010-09-01 | [Logger 전달 순서: 먼저 일어난 기록을 먼저 전달 (스레드 교대, KI-030)](/docs/specs/010_09_01_thread_handoff_order.md) — main에 병합, KI-030 종료, 두 단계 drain(묶음 상한), 같은 시계 눈금의 다른 스레드 호출만 예외 (branch: `feature/010-09-01-thread-handoff-order`)
 - !DONE | 010-10 | [메모리 매핑 파일 로그 버퍼와 다음 실행 때 복구 (SIGKILL·강제 종료 대비)](/docs/specs/010_10_logger_mapped_buffers.md) — main에 병합, `configureLogBuffers({.mappedDir})` / `ATUGCC_LOG_MAP_DIR`, 복구 파일 `recovered_<시각>_<pid>.log`, KI-029·KI-030 (branch: `feature/010-10-logger-mapped-buffers`)
+- !DONE | 010-11 | [core 실수 방지 도구 — PassKey, ScopeExit, 컴파일 실패 검사](/docs/specs/010_11_mistake_proof_tools.md) — `PassKey`(사용자 정의 소멸자로 Clang의 bit_cast 위조까지 막음), `ScopeExit`(던지는 정리 함수는 컴파일 오류), 컴파일 실패 검사 `atugcc_compile_fail` (branch: `feature/010-11-mistake-proof-tools`)
 
 ## Phase 2.0: 패턴 시각화 도구 (atugcc::pattern::viz)
 - !DONE | 020-01 | [패턴 시각화 도구 구현: 터미널 트리·상태 흐름 트레이서(ANSI), 다이어그램 스니펫(PlantUML 기본, Mermaid/D2 선택)](/docs/specs/08_pattern_visualizer.md) — legacy (branch: `feature/pattern-visualizer`)
@@ -34,9 +35,6 @@ DONE tasks. `py -3 .agent/scripts/archive_docs.py` moves a task here from docs/a
 ## Phase 4: 범용 라이브러리 (`libs/`, [후보 목록](/docs/lib_candidates.md)) / 시나리오 테스트
 - !DONE | 040-01 | [shape / sound를 `sample/`로 옮기고 `libs/`를 라이브러리별 폴더 구조로 (KI-044)](/docs/specs/040_01_shape_sound_to_sample.md) — main에 병합. `sample/libs/`(samples를 켤 때만 빌드), `namespace sample`(Windows GDI `Rectangle()`과의 충돌), camelCase, `libs/CMakeLists.txt`는 구조 주석만. 후보를 고르면 `040-SS` 줄을 더한다([후보 목록](/docs/lib_candidates.md)). KI-044 종료, KI-046 (branch: `feature/040-01-shape-sound-to-sample`)
 - !DONE | 040-02 | [CTest 시나리오 테스트: 단위 테스트 외에 시나리오를 추가하고 실행하는 기능 (GoogleTest 기반)](/docs/specs/040_02_ctest_scenario_tests.md) — main에 병합. 단계 도우미 `atugcc::test::Scenario`, 첫 시나리오 S1·S2, 별도 실행 파일 `atugcc_scenarios`, 시나리오마다 프로세스 하나(`scenario.<Suite>.<Name>`), label `unit`/`scenario`/`probe`, `build.py --label`, 테스트 리포트 `build.py --report`(`out/test-reports/`), 사용 안내 `tests/README.md`. KI-041 (branch: `feature/040-02-ctest-scenario-tests`)
-
-## Phase 6: Game Engine Core (atugcc::engine) — 모든 기능을 플레이그라운드에서도 실습
-- !DONE | 060-01 | [교체 가능한 백엔드(pluggable backend) 기반 엔진 아키텍처 설계](/docs/specs/060_01_engine_backends.md) — 엔진 backend 규칙 14개(impl.md §5a), `atugcc_engine`·`atugcc.engine`, `EngineError`; KI-059 (branch: `feature/060-01-engine-backends`)
 
 ## Phase 7: 웹 플레이그라운드 (로컬 전용)
 - !DONE | 070-01 | [레슨 구조: 트랙·레슨·유닛, preset 빌드, 레슨 인덱스](/docs/specs/070_01_lesson_structure.md) — main에 병합 (branch: `feature/070-01-lesson-structure`)
