@@ -29,6 +29,7 @@ Deferred known issues: revisit when the condition in the Owner column happens. `
 | KI-056 | DEFERRED | CI: no sanitizer jobs (`linux-x64-asan`, `linux-x64-tsan`) | 090-14 | — (when a risky unit's sanitizer run should not depend on the lead's machine) |
 | KI-057 | DEFERRED | CI: web playground tests and playground presets not run | 090-14 | — (with the next task that changes `web/`) |
 | KI-058 | DEFERRED | `observer.hpp` (`Subject` API) | 023-02 | — (an engine task (Phase 6) needs an event system; it adds one lesson for it) |
+| KI-062 | DEFERRED | engine → Tracer bridge as a target (`atugcc_engine_trace`) | 060-01-01 | — (when someone outside a lesson wants to see engine behaviour in the Tracer) |
 
 ## KI-006 — No size check for hand-written docs diagrams
 [diagrams.md](/.agent/rules/diagrams.md) §4 limits `docs/` diagrams to 1000 × 1400 px, but nothing measures them. `docs/` has no Mermaid block today, so the check has nothing to do yet.
@@ -134,3 +135,7 @@ A lesson task (spec 090-13) finishes when every item of its `checklist.md` has e
 ## KI-058 — `observer::Subject` is a teaching implementation, not a general event source
 `Subject` holds exactly two strings (`setData(d1, d2)`, `data1()`, `data2()`), so a receiver cannot get a typed payload; the lesson `sensor_observers` reads them as (sensor name, value). A subscriber leaves only by expiring (no unsubscribe token), nested `setData` from a callback is allowed with no recursion limit (023-02 Assumption 7), the Subject is not thread safe, and a callback must not destroy the Subject or its Tracer during a notification (precondition comment above `notifyObservers()`). 023-02 kept the API as it is (spec Assumption 3): changing it is an API redesign that also changes `ObserverTest`, the scenario `TracedObserver` and the lesson.
 **Next**: user decision 2026-11-18: when an engine task (Phase 6, e.g. input or scene events) needs an event system, design a generalized Subject there (payload type parameter, unsubscribe token, recursion and threading policy) and add one lesson for it, linking `sensor_observers` as the simple version.
+
+## KI-062 — Engine: the Recorder → Tracer bridge as its own target
+The engine knows no Tracer (060-01-01 Assumption 2, impl.md §5a). Showing engine behaviour in the playground's Events and diagrams is done by bridge code on the `Recorder` listener that turns each `RecordedCall` into a Tracer event. The first engine lesson writes it as a lesson unit. Code outside the lessons that wants the same view would copy that unit.
+**Next**: when such a need appears, move the bridge into a separate target `atugcc_engine_trace` (depends on `atugcc_engine` and the pattern headers); `atugcc_engine` stays unchanged.

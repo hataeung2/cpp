@@ -6,6 +6,7 @@
 module;
 
 #include "atugcc/engine/error.hpp"
+#include "atugcc/engine/recording.hpp"
 
 export module atugcc.engine;
 
@@ -15,4 +16,9 @@ using ::atugcc::engine::EngineError;
 using ::atugcc::engine::Expected;
 using ::atugcc::engine::Result;
 using ::atugcc::engine::toString;
+
+// recording.hpp
+// toString is already exported above; both overloads come with the one using-declaration.
+using ::atugcc::engine::RecordedCall;
+using ::atugcc::engine::Recorder;
 } // namespace atugcc::engine

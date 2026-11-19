@@ -74,10 +74,8 @@ ID는 다시 쓰지 않는다.
 
 ## Phase 4: 범용 라이브러리 (`libs/`, [후보 목록](/docs/lib_candidates.md)) / 시나리오 테스트 (2/2 DONE)
 
-## Phase 6: Game Engine Core (atugcc::engine) — 모든 기능을 플레이그라운드에서도 실습 (1/11 DONE)
-- !DONE | 060-01 | [교체 가능한 백엔드(pluggable backend) 기반 엔진 아키텍처 설계](/docs/specs/060_01_engine_backends.md) — 엔진 backend 규칙 14개(impl.md §5a), `atugcc_engine`·`atugcc.engine`, `EngineError`; KI-059 (branch: `feature/060-01-engine-backends`)
-  - !APPROVED | 060-01-01 | [엔진 시스템 공통 계약 — 기록, 로그, 시스템 사이 의존, backend 적합성 테스트](/docs/specs/060_01_01_system_contracts.md) — 060-02 전에, 승인 2026-11-19
-- !BACKLOG | 060-02 | 윈도우 생성 및 메인 게임 루프 관리 (Window & Loop) — `App`과 프레임 단계, 첫 실제 backend, 기록하는 headless backend, 첫 엔진 시나리오 (060-01 Assumption 16, [impl.md](/.agent/rules/impl.md) §5a)
+## Phase 6: Game Engine Core (atugcc::engine) — 모든 기능을 플레이그라운드에서도 실습 (2/11 DONE)
+- !BACKLOG | 060-02 | 윈도우 생성 및 메인 게임 루프 관리 (Window & Loop) — `App`과 프레임 단계, 첫 실제 backend, 기록하는 headless backend, 첫 적합성 테스트(규칙 17), 첫 엔진 시나리오 (060-01 Assumption 16, [impl.md](/.agent/rules/impl.md) §5a)
 - !BACKLOG | 060-03 | 게임 입력 시스템 추상화 (Input Manager - Keyboard/Mouse/Gamepad)
 - !BACKLOG | 060-04 | C++20 기반 고속 게임 수학 라이브러리 (atugcc::math - Vector, Matrix) — GLM을 감쌀지 직접 만들지, `libs/`에 둘지를 이 작업이 정한다 (060-01 Assumption 7, [lib_candidates.md](/docs/lib_candidates.md) L10)
 - !BACKLOG | 060-05 | 엔티티 컴포넌트 시스템 (ECS - Entity Component System) 설계 — EnTT를 감쌀지 직접 만들지 이 작업이 정한다 (060-01 Assumption 6)
