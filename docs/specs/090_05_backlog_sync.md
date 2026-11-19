@@ -77,7 +77,7 @@ none.
 | [`docs/known_issues.md`](/docs/known_issues.md) | 표, KI-001, 새 항목 | KI-021–KI-024 추가, 열린 KI의 주인, KI-001 주인과 `tracer_benchmarking.md` |
 | [`docs/lesson_candidates.md`](/docs/lesson_candidates.md) | 새 문서 | 레슨 후보 목록(옛 Phase 5 + KI-001 + 기존 학습 문서) |
 | [`docs/specs/08_002_benchmark.md`](/docs/specs/08_002_benchmark.md) | 맨 위, History | 취소 표시 |
-| [`docs/specs/07_game_engine_adapters.md`](/docs/specs/07_game_engine_adapters.md) | 제목, 본문, History | pluggable backend 용어, 플레이그라운드 목표(D8) |
+| [`docs/specs/07_game_engine_adapters.md`](/docs/specs/060_01_engine_backends.md) | 제목, 본문, History | pluggable backend 용어, 플레이그라운드 목표(D8) |
 | [`docs/specs/00_template.md`](/docs/specs/00_template.md) | §7 | "Dependencies & Backends" |
 | [`.agent/rules/impl.md`](/.agent/rules/impl.md) | §5 | pluggable backend, "adapter"는 GoF 패턴에만 |
 | [`.agent/rules/test.md`](/.agent/rules/test.md) | §2 | `tests/backend/` |

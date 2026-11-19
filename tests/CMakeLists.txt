@@ -14,8 +14,11 @@ set(TEST_SOURCES
   ../tests/core/test_dump_handle.cpp
   ../tests/core/test_posix_dump.cpp
   ../tests/core/test_timestamp.cpp
+  ../tests/engine/test_engine_error.cpp
+  ../tests/engine/test_engine_headers.cpp
   ../tests/modules/test_core_module.cpp
   ../tests/modules/test_core_module_mixed.cpp
+  ../tests/modules/test_engine_module.cpp
   ../tests/pattern/test_visualizer.cpp
   ../tests/pattern/test_diagram_split.cpp
   ../tests/pattern/test_diagram_range.cpp
@@ -30,6 +33,7 @@ add_executable(atugcc_tests ${TEST_SOURCES})
 target_link_libraries(atugcc_tests PRIVATE
   atugcc_headers
   atugcc_core
+  atugcc_engine
   gtest
   gtest_main
   gmock
@@ -43,6 +47,8 @@ endif()
 # Scenario::workDir() root (tests/scenario/scenario.hpp; ScenarioStepTest uses it too)
 set(ATUGCC_SCENARIO_WORK_ROOT ${CMAKE_CURRENT_BINARY_DIR}/scenario_work)
 target_compile_definitions(atugcc_tests PRIVATE ATUGCC_SCENARIO_WORK_ROOT="${ATUGCC_SCENARIO_WORK_ROOT}")
+# EngineHeaders reads the engine's public headers, spec 060-01 AC-3
+target_compile_definitions(atugcc_tests PRIVATE ATUGCC_SOURCE_DIR="${atugcc_SOURCE_DIR}")
 
 # Test kinds (spec 040-02): every test registered here has exactly one of the labels
 # unit (AllTests and the step-helper self-checks), scenario (atugcc_scenarios) and probe (a probe

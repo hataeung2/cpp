@@ -11,12 +11,13 @@ This project has been restructured to separate public APIs from internal impleme
 atugcc/
 ├── CMakeLists.txt        # Root CMake configuration (CMake 4.0+, target-based, C++20 modules always on)
 ├── CMakePresets.json     # CMake configuration presets for MSVC (Windows) / Clang 20 (Linux)
-├── modules/atugcc/       # C++20 module interface units (`import atugcc.core;`)
+├── modules/atugcc/       # C++20 module interface units (`import atugcc.core;`, `import atugcc.engine;`)
 ├── main.cpp              # Sample application entry point
 ├── include/
 │   └── atugcc/           # Public API headers representing the logical structure
 │       ├── core/         # Core utilities (RingBuffer, TimeStamp, logging, etc.)
 │       ├── pattern/      # Modern design pattern templates
+│       ├── engine/       # Game engine facades (target `atugcc_engine`, Phase 6; rules: .agent/rules/impl.md §5a)
 │       └── backend/      # (planned, Phase 3) Interfaces for external dependencies
 ├── src/                  # Internal implementation files (.cpp, .cppm)
 │   ├── core/             # Implementations for core utilities
@@ -45,7 +46,7 @@ atugcc/
 
 - **Modern C++ Standard:** Targets C++23 as the baseline and leverages modern C++20/23 features (e.g., Concepts, Ranges, `std::expected`, `std::variant/visit`).
 - **Modern CMake:** Employs target-centric modern CMake structure (CMake 4.0+).
-- **C++20 modules:** every target that links `atugcc_core` can `import atugcc.core;` instead of including the core headers; both forms can be mixed (includes first). Module scanning is always on. See [`docs/cpp_evolution/modules.en.md`](docs/cpp_evolution/modules.en.md) (spec [070-13](docs/specs/070_13_modules_clang_toolchain.md)).
+- **C++20 modules:** every target that links `atugcc_core` can `import atugcc.core;` instead of including the core headers; both forms can be mixed (includes first). Targets that link `atugcc_engine` can `import atugcc.engine;` the same way. Module scanning is always on. See [`docs/cpp_evolution/modules.en.md`](docs/cpp_evolution/modules.en.md) (spec [070-13](docs/specs/070_13_modules_clang_toolchain.md)).
 - **Platform Agnostic:** Built with MSVC (VS 2026) on Windows and Clang 20 with libstdc++ 14 on Linux, through one `CMakePresets.json`.
 - **FetchContent:** Seamlessly integrates external dependencies (like `pqxx` for PostgreSQL or `gtest`) using CMake's `FetchContent`.
 - **Test-Driven:** Test setups included using GoogleTest (`tests/`).

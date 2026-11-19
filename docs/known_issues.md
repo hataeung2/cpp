@@ -13,6 +13,8 @@ Every follow-up or non-blocking finding gets a `KI-NNN` id here and is referred 
 | KI-009 | PLANNED | CMakeLists.txt (PQXX option) | 090-01 | 030-02 |
 | KI-015 | PLANNED | web playground runner (process tracking) | 070-02 | 070-05 (public use, user decision) |
 | KI-023 | PLANNED | legacy pattern headers (namespaces, non-inline definitions) | 090-05 | 021-01, 022-01, 023-03, 023-05, 024-01; 070-04 |
+| KI-059 | PLANNED | include/atugcc/engine (native handles) | 060-01 | 060-06 |
+| KI-060 | OPEN | .agent/scripts/naming_check.py (two names on main) | 060-01 | — |
 
 ## KI-001 — `docs/cpp_evolution` pages referenced but missing
 Specs reference six evolution pages that do not exist: `cmake_modernization.md` (spec 01), `concepts.md` (03), `filesystem_format.md` (05), `source_location.md` (06), `trace_console_toggle.md` (08_001), `tracer_benchmarking.md` (08_002). Spec 04 still marks `chrono_format.md` as "(예정)" although the page exists.
@@ -36,3 +38,11 @@ Such a descendant also delays the end of a run: after the main process exits, th
 `factory.hpp`, `decorator.hpp`, `command.hpp`, `iterator_concept.hpp` and `injection.hpp` under `include/atugcc/pattern/` put their code in top-level namespaces (`factory`, `decorator`, …) instead of `atugcc::pattern::*`, and define functions in the header without `inline` (`factorySample()` and the like; `injection.hpp` has three). A program that includes one of them from two translation units fails to link (multiple definition), so a lesson cannot share them with a unit or a second file. None has a test or Tracer calls; only `main.cpp` uses them, with every sample commented out except `iteratorSample()`. On 2026-10-29 the five samples built on `linux-x64-debug` (`-Wall -Wextra -Werror`) and ran to exit 0 (090-05 testrecord R1). `main.cpp` also keeps commented calls `astate::stateChangeSample()` and `observer::observerSample()` that no longer exist: 020-01 moved State and Observer to `atugcc::pattern::state` / `::observer`.
 **Next**: each pattern task (021-01, 022-01, 023-03, 023-05, 024-01) fixes its own header; 070-04 removes the dead calls when it moves the `main.cpp` samples. Closed with the last of them.
 **Includes KI-031 (2026-11-06)**: when `terminal_formatter.hpp` moves, restore the console code pages that `detail::enableWindowsAnsi()` changes (as `lessons/support/console_utf8.cpp` does), or move the console setup out of the library header.
+
+## KI-059 — Engine: how a system exposes native OS and graphics handles
+Some engine users need the native handle behind a facade: `HWND` or an X11/Wayland display and window to create a Vulkan surface, or to open an OS dialog. 060-01 left this open (spec Assumption 8): the earlier draft's `std::any` or `void*` is not allowed (Core rules forbid `void*`; `std::any` makes the caller name a platform type, which pulls `<windows.h>` across the public boundary), and public engine headers include only standard and atugcc headers (impl.md §5a, test `EngineHeaders.OnlyStdAndAtugccIncludes`).
+**Next**: 060-06 decides it when the RHI backend needs a surface from the window backend; the likely shape is an internal backend-to-backend call in `src/engine/` that never reaches a public header. A public escape hatch for users is a separate decision in that spec.
+
+## KI-060 — `naming_check.py` exits 1 on main
+`py -3 .agent/scripts/naming_check.py` reports two names that were already on main before 060-01: `partition_point` (`std::ranges::partition_point`, `include/atugcc/pattern/detail/diagram_parts.hpp:29,33,37`) and `sent_to` (`tests/pattern/test_visualizer.cpp:589-591`). The check is not part of the docs gate, so nothing failed; a task that relies on its exit code would see a failure it did not cause. 060-01 added its own three standard names to `ALLOWED`.
+**Next**: add `partition_point` to `ALLOWED`, and rename `sent_to` or allow it after checking what it is; a small maintenance change for the next task that touches the script or those files.

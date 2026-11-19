@@ -122,6 +122,21 @@ target_sources(atugcc_core
     modules/atugcc/core.cppm
 )
 
+# Engine (spec 060-01): layers core <- libs <- engine, never the other way. Public headers in
+# include/atugcc/engine/ hold standard and atugcc headers only; a backend's third-party library
+# is linked PRIVATE by the task that adds it (rules: .agent/rules/impl.md §5).
+add_library(atugcc_engine STATIC
+  src/engine/error.cpp
+)
+target_link_libraries(atugcc_engine PUBLIC atugcc_core)
+target_sources(atugcc_engine
+  PUBLIC
+  FILE_SET CXX_MODULES
+  BASE_DIRS modules
+  FILES
+    modules/atugcc/engine.cppm
+)
+
 # Dependencies: PQXX (Optional)
 if (ATUGCC_ENABLE_PQXX)
   include(FetchContent)
@@ -202,7 +217,7 @@ endif()
 
 
 # Install
-install(TARGETS atugcc_core atugcc_headers
+install(TARGETS atugcc_core atugcc_engine atugcc_headers
   EXPORT atugccTargets
   FILE_SET CXX_MODULES DESTINATION include  # BASE_DIRS modules: include/atugcc/core.cppm, next to the headers
   ARCHIVE DESTINATION lib
