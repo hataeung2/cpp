@@ -15,6 +15,7 @@ Every follow-up or non-blocking finding gets a `KI-NNN` id here and is referred 
 | KI-023 | PLANNED | legacy pattern headers (namespaces, non-inline definitions) | 090-05 | 021-01, 022-01, 023-03, 023-05, 024-01; 070-04 |
 | KI-059 | PLANNED | include/atugcc/engine (native handles) | 060-01 | 060-06 |
 | KI-060 | OPEN | .agent/scripts/naming_check.py (two names on main) | 060-01 | — |
+| KI-061 | OPEN | include/atugcc/core, include/atugcc/pattern (comment-only constraints) | 090-15 | — |
 
 ## KI-001 — `docs/cpp_evolution` pages referenced but missing
 Specs reference six evolution pages that do not exist: `cmake_modernization.md` (spec 01), `concepts.md` (03), `filesystem_format.md` (05), `source_location.md` (06), `trace_console_toggle.md` (08_001), `tracer_benchmarking.md` (08_002). Spec 04 still marks `chrono_format.md` as "(예정)" although the page exists.
@@ -46,3 +47,15 @@ Some engine users need the native handle behind a facade: `HWND` or an X11/Wayla
 ## KI-060 — `naming_check.py` exits 1 on main
 `py -3 .agent/scripts/naming_check.py` reports two names that were already on main before 060-01: `partition_point` (`std::ranges::partition_point`, `include/atugcc/pattern/detail/diagram_parts.hpp:29,33,37`) and `sent_to` (`tests/pattern/test_visualizer.cpp:589-591`). The check is not part of the docs gate, so nothing failed; a task that relies on its exit code would see a failure it did not cause. 060-01 added its own three standard names to `ALLOWED`.
 **Next**: add `partition_point` to `ALLOWED`, and rename `sent_to` or allow it after checking what it is; a small maintenance change for the next task that touches the script or those files.
+**Also (090-15 review)**: `naming_check.TOKEN_RE` reads a digit separator (`1'000`, used in `include/atugcc/pattern/detail/span_timing.hpp`) as the start of a char literal that runs to the next `'` on the line, and does not know prefixed raw strings (`u8R"(…)"`), so it can miss a name after such a literal. `contract_check.py` has a fixed copy of the pattern (`TOKEN_RE` with `num` and the raw-string prefix); the same fix can move into `naming_check.py`, and `contract_check.py` can then import it again.
+
+## KI-061 — Public headers: constraints kept as comments that a higher level could hold
+The mistake-proof rule ([impl.md](/.agent/rules/impl.md) §1a, 090-15) checks only ban phrases. 090-15 searched the headers for constraints worded otherwise and found these, each kept only in a comment:
+- [ring_buffer.hpp](/include/atugcc/core/ring_buffer.hpp) `payload` "valid until next write" (a `string_view` into the buffer; level 2 would hand out a copy or a guard);
+- `ring_buffer.hpp` "Write (single-thread only)" and "Read (Logger-thread only)" (level 1 would split writer and reader handles);
+- [observer.hpp](/include/atugcc/pattern/observer.hpp) `Subject` "use it from one thread";
+- [event_stream.hpp](/include/atugcc/pattern/detail/event_stream.hpp) `ScopedSpan` must not outlive its Tracer (an `assert` only, in debug builds);
+- [log_registry.hpp](/include/atugcc/core/detail/log_registry.hpp) "Callers must guard writes" (an internal `detail` header; recorded for completeness).
+
+Each change is an API change of that header, so the header's own task decides it (spec 090-15 Assumption 9).
+**Next**: when a task touches one of these headers, it raises the constraint to the highest level that holds or tags it `CONTRACT: <why>`; the review checklist item (delegation.md §8) asks for it.

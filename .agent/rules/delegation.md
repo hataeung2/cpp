@@ -128,7 +128,8 @@ Every reviewer (`--kind review`, `cpp-reviewer`) checks the change against the s
 - C++20 modules: a public name missing from a module's export list, an `#include` after an `import` in one source, a macro expected through `import`;
 - `reinterpret_cast`, alignment, signed overflow, other undefined behaviour;
 - async-signal-safety in signal or crash handlers;
-- a test that mirrors the implementation or cannot fail.
+- a test that mirrors the implementation or cannot fail;
+- a constraint kept at a lower level than possible ([impl.md](/.agent/rules/impl.md) §1a), or a `CONTRACT:` reason that does not hold.
 
 Answer only the question asked, in this form:
 ```

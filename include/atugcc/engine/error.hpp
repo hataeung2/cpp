@@ -1,7 +1,7 @@
 #pragma once
 
 // Engine-wide error type for create() of every engine system facade (spec 060-01).
-// The engine has its own error type because core must not know engine concepts.
+// The engine has its own error type because core knows no engine concepts.
 
 #include <expected>
 #include <string_view>
