@@ -127,6 +127,7 @@ target_sources(atugcc_core
 # is linked PRIVATE by the task that adds it (rules: .agent/rules/impl.md §5).
 add_library(atugcc_engine STATIC
   src/engine/error.cpp
+  src/engine/recording.cpp
 )
 target_link_libraries(atugcc_engine PUBLIC atugcc_core)
 target_sources(atugcc_engine

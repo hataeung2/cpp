@@ -1,8 +1,10 @@
-// Verifies public engine API usage via import atugcc.engine (spec 060-01 AC-4).
+// Verifies public engine API usage via import atugcc.engine (spec 060-01 AC-4, spec 060-01-01 AC-4).
 #include <gtest/gtest.h>
 
 #include <expected>
+#include <string>
 #include <string_view>
+#include <vector>
 
 import atugcc.engine;
 
@@ -28,6 +30,21 @@ TEST(EngineModule, ErrorTypeThroughModule) {
 
     const atugcc::engine::Result defaultResult{};
     EXPECT_TRUE(defaultResult.has_value());
+}
+
+TEST(EngineModule, RecordingThroughModule) {
+    const atugcc::engine::RecordedCall call{.system = "window", .op = "resize", .args = {"800", "600"}};
+    EXPECT_EQ(atugcc::engine::toString(call), "window.resize(800, 600)");
+
+    const atugcc::engine::RecordedCall copy{.system = "window", .op = "resize", .args = {"800", "600"}};
+    EXPECT_EQ(call, copy);
+
+    atugcc::engine::Recorder recorder;
+    EXPECT_TRUE(recorder.calls().empty());
+    EXPECT_TRUE(recorder.lines().empty());
+
+    recorder.setListener(atugcc::engine::Recorder::Listener{[](const atugcc::engine::RecordedCall&) {}});
+    recorder.clear();
 }
 
 } // namespace

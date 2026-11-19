@@ -18,6 +18,7 @@ set(TEST_SOURCES
   ../tests/core/test_timestamp.cpp
   ../tests/engine/test_engine_error.cpp
   ../tests/engine/test_engine_headers.cpp
+  ../tests/engine/test_recording.cpp
   ../tests/modules/test_core_module.cpp
   ../tests/modules/test_core_module_mixed.cpp
   ../tests/modules/test_engine_module.cpp
@@ -40,7 +41,11 @@ target_link_libraries(atugcc_tests PRIVATE
   gtest_main
   gmock
 )
-target_include_directories(atugcc_tests PRIVATE ${atugcc_SOURCE_DIR}/tools/diagram_replay)
+target_include_directories(atugcc_tests PRIVATE
+  ${atugcc_SOURCE_DIR}/tools/diagram_replay
+  # engine/backend_access.hpp: internal engine header for engine unit tests (spec 060-01-01)
+  ${atugcc_SOURCE_DIR}/src
+)
 # Sanitizer builds, told by the build instead of compiler macros: Clang has no __SANITIZE_*__
 # (only __has_feature), GCC and MSVC do (spec 070-13).
 if(ATUGCC_SANITIZERS)
@@ -96,11 +101,12 @@ atugcc_step_self_run(ScenarioStepNonFatalContinues DISABLED_NonFatalDoesNotStopL
 # every error in the file is on the FORBIDDEN line. A build that succeeds, an error elsewhere in
 # the file, or another error alone fails the test. The tests share the build directory, so they
 # hold one RESOURCE_LOCK (a parallel ctest would run two Ninja builds in it). Label unit.
+# Arguments after <regex> are libraries to link (atugcc_engine), so the file links without the FORBIDDEN line.
 function(atugcc_compile_fail name regex)
   set(_target compile_fail_${name})
   set(_source ${CMAKE_CURRENT_SOURCE_DIR}/compile_fail/${name}.cpp)
   add_executable(${_target} EXCLUDE_FROM_ALL ${_source})
-  target_link_libraries(${_target} PRIVATE atugcc_headers)
+  target_link_libraries(${_target} PRIVATE atugcc_headers ${ARGN})
   add_test(NAME compile_fail.${name}
     COMMAND ${CMAKE_COMMAND} -DSOURCE=${_source} -DBUILD_DIR=${CMAKE_BINARY_DIR}
             -DTARGET=${_target} -DCONFIG=$<CONFIG> -DEXPECT=${regex}
@@ -115,6 +121,9 @@ atugcc_compile_fail(pass_key_bit_cast
   "bit_cast': no matching overloaded function|is_trivially_copyable_v<atugcc::core::PassKey")
 atugcc_compile_fail(scope_exit_throwing
   "ScopeExit': the associated constraints are not satisfied|constraints not satisfied for class template 'ScopeExit'")
+atugcc_compile_fail(recorder_add_outside
+  "PassKey<[^>]*>::PassKey': cannot access private member|calling a private constructor of class 'atugcc::core::PassKey"
+  atugcc_engine)
 
 # Scenario tests (spec 040-02): a separate program so scenarios share no process-wide state with
 # the unit tests (configureLogBuffers, ATUGCC_TRACE_OUT, the crash dump target are set once per

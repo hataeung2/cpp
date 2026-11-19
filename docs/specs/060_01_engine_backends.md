@@ -151,3 +151,4 @@ evolution 페이지는 새로 쓰지 않는다. PIMPL과 `expected`는 [09_error
 - 2026-11-19 (구현 중, 문서 리뷰): §2.4 규칙 12의 문구를 Assumption 16과 같게 고침(`Startup`·`Shutdown`은 한 번, 프레임마다 `FixedUpdate` 0번 이상 → `Update` → `Render`). 뜻은 바뀌지 않음. 규칙 정본은 impl.md §5a.
 - 2026-11-19: 사용자 결정으로 Assumption 6·7을 각 기능 작업(060-05, 060-04)에 넘기고 Assumption 12(시나리오 없음)를 확인. 승인 2026-11-19.
 - 2026-11-18: 파일 이름 `07_game_engine_adapters.md` → `060_01_engine_backends.md` (사용자 결정, Assumption 14).
+- 2026-11-19: [060-01-01](/docs/specs/060_01_01_system_contracts.md): 기록을 구조체(`RecordedCall`, `Recorder`)로, 로그·시스템 사이 의존·적합성 테스트·오류 값·모듈 테스트 규칙(impl.md §5a 규칙 15–19), 엔진은 Tracer를 쓰지 않음(Assumption 4의 "Tracer 이벤트로도 낼지"는 060-01-01 Assumption 2로 대체).
