@@ -36,7 +36,6 @@ DONE tasks. `py -3 .agent/scripts/archive_docs.py` moves a task here from docs/a
 - !DONE | 040-02 | [CTest 시나리오 테스트: 단위 테스트 외에 시나리오를 추가하고 실행하는 기능 (GoogleTest 기반)](/docs/specs/040_02_ctest_scenario_tests.md) — main에 병합. 단계 도우미 `atugcc::test::Scenario`, 첫 시나리오 S1·S2, 별도 실행 파일 `atugcc_scenarios`, 시나리오마다 프로세스 하나(`scenario.<Suite>.<Name>`), label `unit`/`scenario`/`probe`, `build.py --label`, 테스트 리포트 `build.py --report`(`out/test-reports/`), 사용 안내 `tests/README.md`. KI-041 (branch: `feature/040-02-ctest-scenario-tests`)
 
 ## Phase 6: Game Engine Core (atugcc::engine) — 모든 기능을 플레이그라운드에서도 실습
-- !DONE | 060-01 | [교체 가능한 백엔드(pluggable backend) 기반 엔진 아키텍처 설계](/docs/specs/060_01_engine_backends.md) — 엔진 backend 규칙 14개(impl.md §5a), `atugcc_engine`·`atugcc.engine`, `EngineError`; KI-059 (branch: `feature/060-01-engine-backends`)
 
 ## Phase 7: 웹 플레이그라운드 (로컬 전용)
 - !DONE | 070-01 | [레슨 구조: 트랙·레슨·유닛, preset 빌드, 레슨 인덱스](/docs/specs/070_01_lesson_structure.md) — main에 병합 (branch: `feature/070-01-lesson-structure`)
