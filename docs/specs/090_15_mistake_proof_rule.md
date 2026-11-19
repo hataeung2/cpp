@@ -99,3 +99,4 @@ N/A (공정 규칙). 도구의 C++ 진화는 010-11 §3.
 
 ## History / Amendments
 - 2026-11-19: 초안. 승인 2026-11-19.
+- 2026-11-19 구현: 검사기는 `naming_check.py`의 토큰 방식을 쓰되 자기 `TOKEN_RE`를 갖는다(숫자 구분자, 접두 raw 문자열; 리뷰가 찾음, 같은 결함의 `naming_check.py` 쪽은 KI-060). `detail` 검사는 `inline` 중첩 이름을 잡고 `using namespace`는 건너뛴다. 기존 헤더의 주석 제약 다섯 곳은 KI-061.

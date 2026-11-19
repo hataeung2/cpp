@@ -29,6 +29,7 @@ sys.path.insert(0, str(SCRIPTS))
 import agent_common  # noqa: E402
 import archive_docs  # noqa: E402
 import build  # noqa: E402
+import contract_check  # noqa: E402
 import guard_rules  # noqa: E402
 import lint_docs  # noqa: E402
 import naming_check  # noqa: E402
@@ -1163,8 +1164,8 @@ class LintDocsTest(unittest.TestCase):
                 if f[0] == "ERROR" and ("RULE_SECTIONS" in f[3] or "limit" in f[3])]
 
     def test_rule_bundles_gate(self) -> None:
-        # 090-12-01 AC-4: missing section, Core over 1.5 KB, a kind's block over 8 KB.
-        self.assertEqual((lint_docs.CORE_LIMIT, lint_docs.RULE_BUNDLE_LIMIT), (1536, 8192))
+        # 090-12-01 AC-4: missing section, Core over its limit (1792 since 090-15), a kind's block over 8 KB.
+        self.assertEqual((lint_docs.CORE_LIMIT, lint_docs.RULE_BUNDLE_LIMIT), (1792, 8192))
         self.rule_bundle_fixture(runner=False)
         write(self.root, ".agent/rules/test.md", "# T\nno section\n")
         self.assertEqual(self.bundle_errors(), [])  # no runner in the tree: not checked
@@ -1183,13 +1184,13 @@ class LintDocsTest(unittest.TestCase):
         self.rule_bundle_fixture()
         write(self.root, ".agent/rules/impl.md", "# Impl\n## 1. Style\nx\n")
         self.assertEqual(len(self.bundle_errors()), 1)
-        # Core: 1536 bytes pass, 1537 fail.
+        # Core: 1792 bytes pass, 1793 fail.
         self.rule_bundle_fixture()
         head = "## Core\n"
-        write(self.root, ".agent/rules/impl.md", "# Impl\n" + head + "x" * (1536 - len(head)) + "\n## 1. S\n")
+        write(self.root, ".agent/rules/impl.md", "# Impl\n" + head + "x" * (1792 - len(head)) + "\n## 1. S\n")
         self.assertEqual(self.bundle_errors(), [])
-        write(self.root, ".agent/rules/impl.md", "# Impl\n" + head + "x" * (1537 - len(head)) + "\n## 1. S\n")
-        self.assertEqual(self.bundle_errors(), [(".agent/rules/impl.md", "'## Core' is 1537 bytes (limit 1536): every sub-agent prompt carries it")])
+        write(self.root, ".agent/rules/impl.md", "# Impl\n" + head + "x" * (1793 - len(head)) + "\n## 1. S\n")
+        self.assertEqual(self.bundle_errors(), [(".agent/rules/impl.md", "'## Core' is 1793 bytes (limit 1792): every sub-agent prompt carries it")])
         # One kind's block over 8 KB: reported for that kind only.
         self.rule_bundle_fixture()
         write(self.root, ".agent/rules/test.md", "# T\n## 2. C++ Testing (GoogleTest)\n" + "t" * 8200 + "\n")
@@ -3452,6 +3453,184 @@ class NamingCheckTest(unittest.TestCase):
             with contextlib.redirect_stderr(io.StringIO()):
                 self.assertEqual(naming_check.main(["--root", str(root), "--apply"]), 2)
             self.assertIn("void do_work();", (root / "src/b.cpp").read_text(encoding="utf-8"))
+
+
+class ContractCheckTest(unittest.TestCase):
+    def test_ban_phrase_without_tag_is_reported(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            write(root, "include/a.hpp", "#pragma once\n// Do not call this twice.\n")
+            findings = contract_check.check(root)
+            self.assertEqual([(f.path, f.line) for f in findings], [("include/a.hpp", 2)])
+            self.assertIn("'Do not call'", findings[0].message)
+            self.assertIn("CONTRACT", findings[0].message)
+
+    def test_tag_on_same_or_previous_line_passes(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            write(
+                root,
+                "include/b.hpp",
+                "// must not be null. CONTRACT: checked by the caller.\n"
+                "// CONTRACT: cannot detect signal context portably\n"
+                "// never call from a signal handler\n",
+            )
+            findings = contract_check.check(root)
+            self.assertEqual([(f.path, f.line) for f in findings], [])
+
+    def test_tag_two_lines_above_does_not_count(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            write(
+                root,
+                "include/c.hpp",
+                "// CONTRACT: x\n"
+                "int a;\n"
+                "// must not throw\n",
+            )
+            findings = contract_check.check(root)
+            self.assertEqual([(f.path, f.line) for f in findings], [("include/c.hpp", 3)])
+
+    def test_phrase_in_string_literal_passes(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            write(
+                root,
+                "include/d.hpp",
+                'const char* s = "must not";\n'
+                'auto r = R"(do not call)";\n',
+            )
+            findings = contract_check.check(root)
+            self.assertEqual([(f.path, f.line) for f in findings], [])
+
+    def test_block_comment_reports_real_line(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            write(
+                root,
+                "modules/m.cppm",
+                "/*\n"
+                " * line 2\n"
+                " * must only\n"
+                " */\n"
+                "/*\n"
+                " * CONTRACT: valid reason\n"
+                " * must only\n"
+                " */\n",
+            )
+            findings = contract_check.check(root)
+            self.assertEqual([(f.path, f.line) for f in findings], [("modules/m.cppm", 3)])
+
+    def test_korean_phrases(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            write(
+                root,
+                "include/k.hpp",
+                "// 여기서 부르지 마세요\n"
+                "// 복사 금지\n"
+                "// 금지 CONTRACT: 이유\n",
+            )
+            findings = contract_check.check(root)
+            self.assertEqual(
+                [(f.path, f.line) for f in findings],
+                [("include/k.hpp", 1), ("include/k.hpp", 2)],
+            )
+
+    def test_word_boundary(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            write(
+                root,
+                "include/w.hpp",
+                "// must notify the waiter\n"
+                "// commonly called\n",
+            )
+            findings = contract_check.check(root)
+            self.assertEqual([(f.path, f.line) for f in findings], [])
+
+    def test_detail_namespace_outside_library(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            line = "namespace atugcc::core::detail { struct BackendAccess {}; }\n"
+            write(root, "tests/t.cpp", line)
+            findings = contract_check.check(root)
+            self.assertEqual([(f.path, f.line) for f in findings], [("tests/t.cpp", 1)])
+            self.assertIn("namespace atugcc::core::detail", findings[0].message)
+
+            write(root, "lessons/x/main.cpp", line)
+            write(root, "main.cpp", line)
+            findings = contract_check.check(root)
+            self.assertEqual(
+                [(f.path, f.line) for f in findings],
+                [
+                    ("lessons/x/main.cpp", 1),
+                    ("main.cpp", 1),
+                    ("tests/t.cpp", 1),
+                ],
+            )
+            for f in findings:
+                self.assertIn("namespace atugcc::core::detail", f.message)
+
+    def test_detail_namespace_inside_library_or_comment_passes(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            line = "namespace atugcc::core::detail { struct BackendAccess {}; }\n"
+            write(root, "include/atugcc/core/x.hpp", line)
+            write(root, "src/y.cpp", line)
+            write(
+                root,
+                "tests/t.cpp",
+                "// namespace atugcc::core::detail { struct BackendAccess {}; }\n"
+                'const char* s = "namespace atugcc::core::detail { struct BackendAccess {}; }";\n',
+            )
+            findings = contract_check.check(root)
+            self.assertEqual([(f.path, f.line) for f in findings], [])
+
+    def test_every_phrase_is_found(self) -> None:
+        phrases = ["must not", "must never", "do not call", "don't call", "don’t call", "never call",
+                   "must only", "only call", "하지 마", "부르지 마", "금지", "MUST  NOT"]
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            write(root, "include/p.hpp", "".join(f"// x {p} y\n" for p in phrases))
+            self.assertEqual([f.line for f in contract_check.check(root)], list(range(1, len(phrases) + 1)))
+
+    def test_literals_that_hide_comments(self) -> None:
+        # 090-15 U1 review: a digit separator or a prefixed raw string must not shift what is a comment.
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            write(root, "include/n.hpp",
+                  "constexpr int kMax = 1'000; // must not exceed, it's fixed\n"  # 1: reported (2nd ')
+                  'auto a = u8R"(\n// must not\n)";\n'                     # 2-4: inside a literal
+                  'auto b = LR"(\n// CONTRACT: fake\n)"; // do not call\n'  # 5-7: fake tag, 7 reported
+                  "double d = 1.5e-3; // never call\n")                    # 8: reported
+            self.assertEqual([f.line for f in contract_check.check(root)], [1, 7, 8])
+
+    def test_detail_forms(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            write(root, "sample/s.cpp", "namespace atugcc::detail {}\n")
+            write(root, "tests/i.cpp", "namespace atugcc::core::inline detail {}\n")
+            write(root, "tests/n.cpp", "int n = 1'000; namespace atugcc::core::detail { char c = 'a'; }\n")
+            write(root, "lessons/x/a.cc", "namespace atugcc::detail {}\n")
+            write(root, "tests/u.cpp", "using namespace atugcc::core::detail;\n")
+            write(root, "tests/r.cpp", 'auto s = u8R"(\nnamespace atugcc::core::detail { }\n)";\n')
+            self.assertEqual([(f.path, f.line) for f in contract_check.check(root)], [
+                ("lessons/x/a.cc", 1), ("sample/s.cpp", 1), ("tests/i.cpp", 1), ("tests/n.cpp", 1)])
+
+    def test_main_exit_code(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            write(root, "include/a.hpp", "// must not\n")
+            with contextlib.redirect_stdout(io.StringIO()):
+                ret1 = contract_check.main(["--root", str(root)])
+            self.assertEqual(ret1, 1)
+
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            with contextlib.redirect_stdout(io.StringIO()):
+                ret0 = contract_check.main(["--root", str(root)])
+            self.assertEqual(ret0, 0)
 
 
 class CodexGuardHookTest(unittest.TestCase):

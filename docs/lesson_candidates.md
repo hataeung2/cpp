@@ -42,6 +42,7 @@
 | P1 | 옵션 구조체 | 긴 인자 목록·setter → designated initializers | [`designated_initializers.md`](/docs/cpp_evolution/designated_initializers.md) | `DiagramBudget` | 021-02 Builder와 같이 | 일부 |
 | P2 | double dispatch | 가상 함수 두 번 → `std::visit` 두 인자 | — | `sample/double_dispatch.hpp`, `tests/test_double_dispatch.cpp` | 070-04 (샘플 이전) | 일부 |
 | P3 | 조건 변수 동기화 | busy wait → `std::condition_variable` | — | `sample/cond_var.hpp` | 070-04 (샘플 이전) | 일부 |
+| P4 | 실수 방지 API | 주석으로 금지 → 컴파일 오류(passkey, concept, 삭제된 함수) → 정의된 동작 → 오류 값 | [impl.md](/.agent/rules/impl.md) §1a (090-15) | `core::PassKey`, `core::ScopeExit`, `tests/compile_fail/` | 010-11, 060-01-01 | 후보 |
 
 ## 레슨보다 문서가 맞는 것
 | 주제 | 출처 | 이유 |

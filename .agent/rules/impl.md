@@ -13,8 +13,9 @@ Every agent follows this section: the lead (`lint_docs.py --boot` prints it) and
 - Never: `using namespace std;` at file or namespace scope; C casts or `void*`; SFINAE where a concept fits; `fmt` in new code; an empty `catch`; `#ifdef _WIN32` scattered through sources; a third-party header in `include/`; an external library outside a backend interface; a macro without a `// MACRO:` reason; dead or commented-out code.
 - Paths: project-relative only in committed files, never `C:/`, `Z:/` or a user home. No secrets or connection strings in code; do not open `.env` or credential files.
 - Build and test only through `py -3 .agent/scripts/build.py --preset <p>` (Linux `python3`), never an ad-hoc `cmake`.
+- Constraints on an API: make misuse not compile, else make it safe, else return an error; a comment-only ban needs "CONTRACT: <why>" (§1a).
 - Change only what the task names. Unclear: ask, do not guess.
-- Read more when you touch: C++ modules → §2a; a backend → §5; `docs/cpp_evolution/` → §6; tests → [test.md](/.agent/rules/test.md) §2; lessons → [lessons/README.md](/lessons/README.md).
+- Read more when you touch: API constraints → §1a; C++ modules → §2a; a backend → §5; `docs/cpp_evolution/` → §6; tests → [test.md](/.agent/rules/test.md) §2; lessons → [lessons/README.md](/lessons/README.md).
 
 ## 1. Code Quality & Style
 * **Strong typing**: no unconstrained templates; prefer `concept`/`requires` constraints over `enable_if`.
@@ -23,6 +24,20 @@ Every agent follows this section: the lead (`lint_docs.py --boot` prints it) and
 * **Naming**: Core. Function names: user decision 2026-10-28, applies to every public and internal function, concept requirements included (`onEvent`). Check: `py -3 .agent/scripts/naming_check.py` exits 0.
 * **No unused code**: remove unreferenced variables and includes after implementation.
 * **Modern C++ Attributes**: Use `[[nodiscard]]`, `[[maybe_unused]]`, `[[deprecated]]` where appropriate.
+
+## 1a. Mistake-proof API (spec [090-15](/docs/specs/090_15_mistake_proof_rule.md))
+People make mistakes (user decision 2026-11-19), so a constraint on a public API is enforced by the highest level that can hold it. Pick from the top; a reviewer asks whether a higher level was possible (delegation.md §8).
+1. **Misuse does not compile.** Tools: `core::PassKey<Owner>` (only `Owner` can call), `enum class`, owning types, `concept` / `requires`, deleted functions; prove it with a compile-fail check ([test.md](/.agent/rules/test.md) §2). Example: `Recorder::add` takes `PassKey<detail::BackendAccess>`, so only a backend records (060-01-01).
+2. **Misuse is safe: define the behaviour.** Hand out copies instead of references, restore state with `core::ScopeExit`. Example: the Recorder listener may replace itself while it runs; the new listener stays (060-01-01).
+3. **Misuse is reported: return an error.** `Expected<T>` with an error value the caller has to look at. Example: `EngineError::NotOnMainThread`.
+4. **Only when 1–3 cannot hold: a comment with a reason.** On the comment line or the line above: `CONTRACT: <why levels 1–3 do not work>`. Example: [logger.hpp](/include/atugcc/core/logger.hpp) "do not call `log()` from a signal handler" (a signal context cannot be detected portably).
+
+Check: `py -3 .agent/scripts/contract_check.py` (run by the docs gate, ERROR) reports
+- a ban phrase in a comment in `include/` or `modules/` (`must not`, `must never`, `do not call`, `don't call`, `never call`, `must only`, `only call`, `하지 마`, `부르지 마`, `금지`) without `CONTRACT:` on that line or the line above; a sentence that only describes the design is reworded instead (`core knows no engine concepts`);
+- `namespace atugcc…::detail` opened in `lessons/`, `sample/`, `tests/` or `main.cpp`: such code could forge a `PassKey` friend.
+
+The check covers only the floor: wording outside the list and the choice of level are the review's job.
+Expectation: this stops mistakes, not malice. Code in the same process can still get through (`reinterpret_cast`, explicit-instantiation access tricks); a trust boundary is a process boundary (070-05 public playground, L11 plugins).
 
 ## 2. Cross-Platform Compatibility
 * **Primary Targets**: Windows (MSVC — Visual Studio 2026) + Linux (Clang 20 with libstdc++ 14, spec 070-13).

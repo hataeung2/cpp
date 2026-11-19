@@ -56,7 +56,8 @@ struct FormatWithLocation {
  *       by a marker line ("[atugcc] dropped N lines") upon subsequent delivery and via droppedCount().
  *     - OverflowPolicy::Block: blocks indefinitely until buffer space becomes available.
  * - Signal safety & process constraints:
- *     - Do not call log() from a signal handler (log formatting and thread buffer initialization are not async-signal-safe).
+ *     - CONTRACT: a signal handler context cannot be detected portably, so this cannot be a type or an error.
+ *       Do not call log() from a signal handler (log formatting and thread buffer initialization are not async-signal-safe).
  *     - fork() and _exit are not covered (background consumer and unflushed memory buffers do not survive).
  *
  * Preservation Guarantees (Spec 010-09 §2.4):

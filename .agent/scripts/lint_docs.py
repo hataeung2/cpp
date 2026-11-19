@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Docs lint: links, machine paths, todo grammar, spec approval state, track specs, KI ids, lesson manifests, evolution page pairs, archive docs, rule frontmatter, trigger table, skill copies.
+"""Docs lint: links, machine paths, todo grammar, spec approval state, track specs, KI ids, lesson manifests, evolution page pairs, archive docs, rule frontmatter, trigger table, skill copies, API contract comments.
 
 Usage:
     py -3 .agent/scripts/lint_docs.py                       (Windows; Linux: python3)
@@ -32,6 +32,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 import agent_common as ac  # noqa: E402
 import archive_docs  # noqa: E402
+import contract_check  # noqa: E402
 import setup_hooks  # noqa: E402
 import subagent_run  # noqa: E402
 import sync_skills  # noqa: E402
@@ -55,7 +56,7 @@ RUNNER = Path(".agent/scripts/subagent_run.py")
 # impl.md `## Core` (090-12-01): the first section of every kind in subagent_run.RULE_SECTIONS.
 CORE_RULES = Path(subagent_run.RULE_SECTIONS["code"][0][0])
 CORE_HEADING = subagent_run.RULE_SECTIONS["code"][0][1]
-CORE_LIMIT = 1536  # bytes of the Core section
+CORE_LIMIT = 1792  # bytes of the Core section (090-15: raised from 1536 for the mistake-proof line)
 RULE_BUNDLE_LIMIT = 8192  # bytes of one kind's `## Project rules` block
 HEADING_RE = re.compile(r"^(#{1,6}) ", re.MULTILINE)
 KI_REF_RE = re.compile(r"\bKI-\d{3}\b")
@@ -618,6 +619,12 @@ def check_skills(root: Path, report: Report) -> None:
         report.add(finding.level, root / finding.path, finding.line, f"skills: {finding.message}")
 
 
+def check_contracts(root: Path, report: Report) -> None:
+    """Ban comments without CONTRACT: and library detail namespaces opened outside it, through contract_check (spec 090-15)."""
+    for finding in contract_check.check(root):
+        report.add("ERROR", root / finding.path, finding.line, f"contracts: {finding.message}")
+
+
 def check_lessons(root: Path, report: Report) -> None:
     """Lesson manifests through tools/lessons.py check (spec 070-01 AC-6), same levels."""
     module_path = root / "tools" / "lessons.py"
@@ -679,6 +686,7 @@ def lint(root: Path) -> Report:
     check_rule_table(root, report, model_decision_rules)
     check_lessons(root, report)
     check_skills(root, report)
+    check_contracts(root, report)
     check_evolution_pairs(root, report)
     check_rule_bundles(root, report)
     return report
