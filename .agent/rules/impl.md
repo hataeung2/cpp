@@ -52,6 +52,23 @@ Every agent follows this section: the lead (`lint_docs.py --boot` prints it) and
 * **Pattern**: Define a concept or pure abstract interface in `include/atugcc/` (`include/atugcc/backend/` for Phase 3), and the concrete backend in `src/backends/` (engine backends: `src/engine/backends/`).
 * **Naming**: the word *adapter* is reserved for the GoF Adapter pattern (task 022-02). Do not name a backend layer, namespace or directory "adapter" (user decision 2026-10-29).
 
+### 5a. Engine backends (spec [060-01](/docs/specs/060_01_engine_backends.md))
+Every engine system (060-02 onwards) follows these rules. `atugcc::backend` (030-01) follows the same section; which engine-specific rules (6 headless, 11 handles, 12 app and phases) apply there, 030-01 decides in its spec.
+1. **Layers**: `core` ← `libs` ← `engine` (`atugcc_engine`). The engine uses core and libs, never the other way.
+2. **Facade**: one public class per system (`Window`, `Renderer`, `Input` …) in `include/atugcc/engine/<system>.hpp`; move-only; `static Expected<Facade> create(const <System>Config&)` with `Expected` from [`error.hpp`](/include/atugcc/engine/error.hpp). The facade holds its backend through PIMPL (`std::unique_ptr<Impl>`). A new public name goes into [`engine.cppm`](/modules/atugcc/engine.cppm) in the same change.
+3. **Backend interface**: a pure abstract class in `src/engine/<system>_backend.hpp`; never in a public header. Backend types never appear as template arguments of public API.
+4. **Backend implementation**: `src/engine/backends/<name>_<system>.cpp`. Third-party headers are included only there; C handles (`GLFWwindow*`) are held by a `std::unique_ptr` with a custom deleter.
+5. **Choosing**: `<System>Config::backend` is an enum whose values are always declared; a value not built in makes `create` return `BackendNotBuilt`; `availableBackends()` returns the built ones. No global backend registry.
+6. **Headless**: every system has a `headless` backend, always built: no window, no GPU, deterministic (time advanced by the caller, no addresses or wall-clock time in output). It records each boundary call as a text line (`recorded()`) and takes input injected by the caller. Tests, CI and text-playground lessons run on it.
+7. **Boundary granularity**: a backend call happens a few times per frame (event pump, swap, one submitted batch of draw commands), never per element (entity, vertex, key).
+8. **Threads**: window, input and RHI backends are used only on the thread that called `create`; another thread gets `NotOnMainThread` (debug and release).
+9. **Dependencies**: a vcpkg manifest feature plus `find_package`, linked `PRIVATE` to `atugcc_engine`; option `ATUGCC_ENGINE_<SYSTEM>_BACKENDS` (e.g. `headless;glfw`), default `headless` only. A platform a backend does not support refuses that option at configure time.
+10. **Naming**: no "adapter" (above).
+11. **Resource handles**: resources a backend owns are referred to by `Handle<Tag>` (index + generation, L02 slot map in `libs/`), never by pointer; a handle to a destroyed resource is an error, not UB.
+12. **App and phases** (implemented by 060-02): systems are initialised in the order they are added to `App` and shut down in reverse. The phases are fixed: `Startup` once, then each frame `FixedUpdate` (0 or more times, fixed time step with an accumulator) → `Update` → `Render`, then `Shutdown` once; `addStep(Phase, name, fn)` inserts a function, and steps in one phase run in the order added. `runFrames(n)`, `run()`, `describeSteps()` (deterministic text).
+13. **Config structs**: `<System>Config` is an aggregate written with designated initializers; every member has a default; a value `create` rejects returns `InvalidConfig`.
+14. **Interface size**: one backend interface per system, aiming at 20 functions or fewer; more needs a reason in that task's spec Assumptions.
+
 ## 6. C++ Standard Version Documentation
 * When introducing a C++20/23 feature that replaces a pre-C++20 pattern:
   * **Main code**: Uses the latest standard (C++20/23).

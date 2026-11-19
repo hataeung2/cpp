@@ -51,7 +51,7 @@ Guidelines per section:
 - The original task's artifact directory is a sealed record: never write into it.
 
 ## 5. Legacy Numbering
-Specs written before task 090-01 (`01_`–`10_`, `08_001_`, `08_002_`, `09_001_`) do not follow `NNN_SS`. They are **not renamed**; the todo line's link is the authoritative mapping. A legacy spec whose task is not `DONE` gets the frontmatter block when it is next touched.
+Specs written before task 090-01 (`01_`–`10_`, `08_001_`, `08_002_`, `09_001_`) do not follow `NNN_SS`. They are **not renamed**; the todo line's link is the authoritative mapping. A legacy spec whose task is not `DONE` gets the frontmatter block when it is next touched, and may then be renamed to `NNN_SS_<slug>.md` (user decision 2026-11-18, first case 060-01); update the todo link and links in specs (link only, as in 090-07); old links in task records stay.
 
 ## 6. Track Specs and Lesson Tasks (090-13)
 Rule 3 is relaxed for lessons only: a **lesson task** needs no spec of its own when an approved **track spec** lists it.

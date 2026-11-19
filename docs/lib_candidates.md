@@ -39,7 +39,7 @@ libs/
 | # | 분야 | 후보 | 내용 | 방식 | 관련 | 상태 |
 |---|---|---|---|---|---|---|
 | L01 | 메모리 | allocator | arena, pool, `std::pmr::memory_resource` 기반 | 직접 | 060-05 ECS, 060-07 자원 | 후보 |
-| L02 | 메모리 | slot map | 세대 번호가 있는 handle (지워진 객체를 가리키면 알아챔) | 직접 | 060-05 ECS | 후보 |
+| L02 | 메모리 | slot map | 세대 번호가 있는 handle (지워진 객체를 가리키면 알아챔) | 직접 | 060-05 ECS, 060-06·060-07 리소스 handle([impl.md](/.agent/rules/impl.md) §5a 규칙 11, 060-06보다 먼저) | 후보 |
 | L03 | 동시성 | thread pool → job system | 작업 큐, 의존 관계가 있는 작업 그래프, work stealing | 직접 | 레슨 `thread_and_log`(E3) | 후보 |
 | L04 | 동시성 | 동시성 큐 | MPSC·MPMC 큐 | 직접 | core `RingBuffer`·`ThreadLogBuffer`(SPSC), 레슨 `lock_free_buffer`(E12) | 일부 |
 | L05 | 이벤트 | signal/slot, event bus | 연결 수명(scoped connection), 지연 전달 | 직접 | 023-02 Observer | 후보 |
@@ -47,7 +47,7 @@ libs/
 | L07 | 데이터 | 직렬화 | 바이너리 직렬화, 버전이 바뀐 데이터 읽기 | 직접 | 060-07 자원, 060-09 씬 저장 | 후보 |
 | L08 | 데이터 | reflection | 멤버 순회. C++26 reflection을 컴파일러가 지원하면 그것으로, 아니면 매크로·concept | 직접 | L06, L07 | 후보 |
 | L09 | 파일 | VFS | 디렉터리와 패키지 파일을 같은 경로로 읽기 | 직접 | 060-07 자원, 레슨 `filesystem_paths`(E9) | 후보 |
-| L10 | 수학 | math | vector, matrix, quaternion | 직접 | 060-04 (`libs`로 옮길지 결정 필요) | 후보 |
+| L10 | 수학 | math | vector, matrix, quaternion | 직접 | 060-04 (둘 곳과 GLM 여부는 060-04가 정함) | 후보 |
 | L11 | 실행 | plugin | 공유 라이브러리 동적 로딩, ABI 경계 | 직접 | sample `sound`(SHARED) | 후보 |
 | L12 | 실행 | CLI 인자 | 인자 정의와 도움말, 오류를 `Expected`로 | 직접 | `main.cpp`의 플래그 | 후보 |
 | L13 | 문자열 | 텍스트 | UTF-8 순회·검사, Windows `wchar_t` 변환 | 직접 | 레슨 `format_text`(E2) | 후보 |
@@ -56,5 +56,5 @@ libs/
 | L16 | 기타 | profiler | 구간 시간을 프레임·스레드별로 모아 보기 | 직접 | 020-06 `SpanMeter`(구간 시간), 070-06 Timings | 일부 |
 
 ## 정할 것
-- L10 수학: 060-04는 지금 Phase 6에 `atugcc::math`로 있다. 위 기준으로는 `libs`다. 060-01 스펙 재검토 때 정한다.
+- L10 수학: 060-04는 지금 Phase 6에 `atugcc::math`로 있다. 위 기준으로는 `libs`다. 둘 곳과 GLM을 감쌀지는 060-04가 그 스펙에서 정한다(사용자 결정 2026-11-19, 060-01 Assumption 7).
 - 첫 라이브러리: 엔진 줄의 앞쪽(060-04 수학, 060-05 ECS)을 받치는 L10, L01, L02 중에서 고르는 것을 제안한다.
