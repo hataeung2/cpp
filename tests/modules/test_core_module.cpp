@@ -65,6 +65,37 @@ TEST(CoreModule, TimeStampOptions) {
     EXPECT_FALSE(formatted.empty());
 }
 
+class ModuleKeeper;
+
+class ModuleVault {
+public:
+    int open(atugcc::core::PassKey<ModuleKeeper>) {
+        return 42;
+    }
+};
+
+class ModuleKeeper {
+public:
+    int use(ModuleVault& vault) {
+        return vault.open({});
+    }
+};
+
+TEST(CoreModule, MistakeProofTools) {
+    bool flag = false;
+    {
+        atugcc::core::ScopeExit guard{[&]() noexcept {
+            flag = true;
+        }};
+        EXPECT_FALSE(flag);
+    }
+    EXPECT_TRUE(flag);
+
+    ModuleVault vault;
+    ModuleKeeper keeper;
+    EXPECT_EQ(keeper.use(vault), 42);
+}
+
 } // namespace
 
 namespace atugcc_test {

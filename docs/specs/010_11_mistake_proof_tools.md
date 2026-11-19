@@ -132,3 +132,5 @@ evolution 페이지: 090-15가 원칙을 정할 때 함께 정한다(이 작업�
 
 ## History / Amendments
 - 2026-11-19: 초안. 승인 2026-11-19.
+- 2026-11-19 (구현 중): Assumption 2의 "복사·이동을 막으면 trivially copyable이 아니다"는 MSVC에서만 맞았다. Clang 20(libstdc++ 14)은 복사·이동이 모두 삭제된 클래스를 여전히 trivially copyable로 보아 `bit_cast` 위조가 컴파일됐다(컴파일 실패 검사가 찾음). `PassKey`에 사용자 정의 소멸자 `~PassKey() {}`를 더해 두 컴파일러 모두에서 막는다. 또 컴파일 실패 검사는 빌드 전에 원본 시각을 갱신한다(`run_compile_fail.cmake`): 예전 시각으로 되돌린 파일이 "최신"으로 보여 오류 문구 없이 실패하던 일을 막음.
+- 2026-11-19 (구현 중, U3 리뷰): Assumption 5의 "엉뚱한 이유로 실패하면 통과로 보지 않는다"는 정규식만으로는 맞지 않았다(컴파일러는 첫 오류 뒤에도 계속하므로, 다른 줄의 오류가 있어도 기대한 문구가 나오면 통과). `run_compile_fail.cmake`가 스스로 판정한다: 빌드 실패, 기대한 문구, 그 파일의 모든 오류가 `FORBIDDEN` 줄에 있음. 셋이 맞을 때만 `COMPILE_FAIL_OK`. 검사들은 빌드 디렉터리를 나눠 쓰므로 `RESOURCE_LOCK`.

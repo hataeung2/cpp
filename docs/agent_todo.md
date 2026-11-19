@@ -43,8 +43,7 @@ ID는 다시 쓰지 않는다.
 
 ## Phase 0: 프로젝트 기반 설정 (1/1 DONE)
 
-## Phase 1: 코어 모듈 전환 (atugcc::core) (11/12 DONE)
-- !APPROVED | 010-11 | [core 실수 방지 도구 — PassKey, ScopeExit, 컴파일 실패 검사](/docs/specs/010_11_mistake_proof_tools.md) — 실수 방지 원칙(090-15)의 단계 1·2 도구, 060-01-01 전에, 승인 2026-11-19
+## Phase 1: 코어 모듈 전환 (atugcc::core) (12/12 DONE)
 
 ## Phase 2.0: 패턴 시각화 도구 (atugcc::pattern::viz) (5/5 DONE)
 
