@@ -77,7 +77,7 @@ ID는 다시 쓰지 않는다.
 ## Phase 6: Game Engine Core (atugcc::engine) — 모든 기능을 플레이그라운드에서도 실습 (2/11 DONE)
 - !BACKLOG | 060-02 | 윈도우 생성 및 메인 게임 루프 관리 (Window & Loop) — `App`과 프레임 단계, 첫 실제 backend, 기록하는 headless backend, 첫 적합성 테스트(규칙 17), 첫 엔진 시나리오 (060-01 Assumption 16, [impl.md](/.agent/rules/impl.md) §5a)
 - !BACKLOG | 060-03 | 게임 입력 시스템 추상화 (Input Manager - Keyboard/Mouse/Gamepad)
-- !BACKLOG | 060-04 | C++20 기반 고속 게임 수학 라이브러리 (atugcc::math - Vector, Matrix) — GLM을 감쌀지 직접 만들지, `libs/`에 둘지를 이 작업이 정한다 (060-01 Assumption 7, [lib_candidates.md](/docs/lib_candidates.md) L10)
+- !SPEC_DRAFT | 060-04 | [게임 수학 라이브러리 — libs/math (atugcc::math), 벡터·행렬·쿼터니언](/docs/specs/060_04_math.md) — 첫 `libs/` 라이브러리, 직접 구현(GLM 감싸지 않음), [lib_candidates.md](/docs/lib_candidates.md) L10
 - !BACKLOG | 060-05 | 엔티티 컴포넌트 시스템 (ECS - Entity Component System) 설계 — EnTT를 감쌀지 직접 만들지 이 작업이 정한다 (060-01 Assumption 6)
 - !BACKLOG | 060-06 | 그래픽스 렌더링 추상화 레이어 (RHI - Vulkan/OpenGL 기반)
 - !BACKLOG | 060-07 | 비동기 자원 관리자 (Asset Manager - Texture, Mesh, Audio)
