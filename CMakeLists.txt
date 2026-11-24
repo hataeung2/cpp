@@ -122,21 +122,8 @@ target_sources(atugcc_core
     modules/atugcc/core.cppm
 )
 
-# Engine (spec 060-01): layers core <- libs <- engine, never the other way. Public headers in
-# include/atugcc/engine/ hold standard and atugcc headers only; a backend's third-party library
-# is linked PRIVATE by the task that adds it (rules: .agent/rules/impl.md §5).
-add_library(atugcc_engine STATIC
-  src/engine/error.cpp
-  src/engine/recording.cpp
-)
-target_link_libraries(atugcc_engine PUBLIC atugcc_core)
-target_sources(atugcc_engine
-  PUBLIC
-  FILE_SET CXX_MODULES
-  BASE_DIRS modules
-  FILES
-    modules/atugcc/engine.cppm
-)
+# Engine (spec 060-01): target atugcc_engine in src/engine/CMakeLists.txt (spec 040-03)
+add_subdirectory(src/engine)
 
 # Dependencies: PQXX (Optional)
 if (ATUGCC_ENABLE_PQXX)
@@ -208,6 +195,27 @@ endif()
 if (ATUGCC_BUILD_TESTS)
   enable_testing()
   add_subdirectory(tests)
+
+  # Sample console smoke tests (spec 040-03), label sample: the table, every safe demo, an unknown
+  # name (exit 2). Run in the build directory: MemoryDump prepares its target under log/ there.
+  if (TARGET atugcc_sample)
+    set(SAMPLE_TEST_ENVIRONMENT "")
+    if(ATUGCC_SANITIZERS MATCHES "thread")
+      set(SAMPLE_TEST_ENVIRONMENT "TSAN_OPTIONS=suppressions=${PROJECT_SOURCE_DIR}/tests/tsan.supp")
+    endif()
+    add_test(NAME sample.list COMMAND ${ATUGCC_TEST_LAUNCHER} $<TARGET_FILE:atugcc_sample>
+      WORKING_DIRECTORY ${CMAKE_BINARY_DIR})
+    add_test(NAME sample.all COMMAND ${ATUGCC_TEST_LAUNCHER} $<TARGET_FILE:atugcc_sample> all
+      WORKING_DIRECTORY ${CMAKE_BINARY_DIR})
+    add_test(NAME sample.unknown COMMAND ${ATUGCC_TEST_LAUNCHER} $<TARGET_FILE:atugcc_sample> no-such-demo
+      WORKING_DIRECTORY ${CMAKE_BINARY_DIR})
+    set_tests_properties(sample.list sample.all sample.unknown PROPERTIES LABELS "sample")
+    # not WILL_FAIL: that would also pass a crash. The message is printed only on the exit-2 path.
+    set_tests_properties(sample.unknown PROPERTIES PASS_REGULAR_EXPRESSION "unknown demo: no-such-demo")
+    if(SAMPLE_TEST_ENVIRONMENT)
+      set_tests_properties(sample.list sample.all sample.unknown PROPERTIES ENVIRONMENT "${SAMPLE_TEST_ENVIRONMENT}")
+    endif()
+  endif()
 endif()
 
 # Lessons (spec 070-01): one executable and one smoke test per lessons/tracks/*/*/lesson.toml

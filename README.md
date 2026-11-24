@@ -12,7 +12,7 @@ atugcc/
 ├── CMakeLists.txt        # Root CMake configuration (CMake 4.0+, target-based, C++20 modules always on)
 ├── CMakePresets.json     # CMake configuration presets for MSVC (Windows) / Clang 20 (Linux)
 ├── modules/atugcc/       # C++20 module interface units (`import atugcc.core;`, `import atugcc.engine;`)
-├── main.cpp              # Sample application entry point
+├── main.cpp              # Sample console (atugcc_sample <demo>): a table of demos picked by name
 ├── include/
 │   └── atugcc/           # Public API headers representing the logical structure
 │       ├── core/         # Core utilities (RingBuffer, TimeStamp, logging, Expected, PassKey, ScopeExit, etc.)
@@ -134,7 +134,7 @@ Every preset builds with warnings as errors (`ATUGCC_WARNINGS_AS_ERRORS=ON`) and
 |---|---|---|
 | A library feature (logger, sink, pattern header) | `include/atugcc/` + `src/` (target `atugcc_core`), with a spec and tests | Show it in a lesson that references it with `uses = ["lib:atugcc/..."]`. Lessons link `atugcc_core` and include the headers in place, so a library change reaches every lesson at the next build. Nothing is copied. |
 | Learning or practice code (syntax, a pattern variant) | `lessons/tracks/<track>/<lesson id>/`; code shared by several lessons in `lessons/units/<unit>/` | Build it with any preset, in VS Code or in the playground. |
-| A rough experiment | `main.cpp` / `sample/` (target `atugcc_sample`) | Move it into a lesson once it runs cleanly. Every lesson is a smoke test (`lesson.<id>`: exit 0 within the time limit) and is checked by the docs gate, so a half-written lesson breaks both. |
+| A rough experiment | a demo in `main.cpp`, longer code in `sample/` (target `atugcc_sample`) | Add one row to the `kDemos` table and one `int demoXxx(Args)` function, then run `atugcc_sample <name> [args...]` (no argument lists the demos). Keep every demo in `main.cpp`: the legacy pattern headers break the link when two files include them (KI-023). `atugcc_sample all` runs the demos marked `safe`; the test `sample.all` (label `sample`) runs it, so a `safe` demo must return 0. Move a demo into a lesson once it is worth teaching. Every lesson is a smoke test (`lesson.<id>`: exit 0 within the time limit) and is checked by the docs gate, so a half-written lesson breaks both. |
 
 ### Adding a lesson
 1. Copy a similar lesson folder to `lessons/tracks/<track>/<id>/` (the folder name is the lesson id) and put the id at its place in the track's `lessons` list in `lessons/curriculum.toml` (the order lives there). If the code will be reused, also add `lessons/units/<unit>/` with `unit.toml`, `<unit>.hpp` and `README.md`.

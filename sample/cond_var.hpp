@@ -28,11 +28,14 @@ void conditionVariableUsage1() {
   ///
   bool _continue{ true };
   auto t1 = std::thread([&_continue]{
-    q_.push("elem1");
-    q_.push("elem2");
-    q_.push("elem3");
-    q_.push("elem4");
-    q_.push("elem5");
+    {
+      std::lock_guard lock(door_); // the main thread's wait predicate reads q_ under door_ too
+      q_.push("elem1");
+      q_.push("elem2");
+      q_.push("elem3");
+      q_.push("elem4");
+      q_.push("elem5");
+    }
     while (_continue) {
       std::this_thread::sleep_for(std::chrono::seconds(1));
       {

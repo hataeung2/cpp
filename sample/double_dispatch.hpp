@@ -12,7 +12,6 @@
 #ifndef __DOUBLE_DISPATCH__
 #define __DOUBLE_DISPATCH__
 
-#include "atugcc/core/adefine.hpp"
 #include <string>
 #include <iostream>
 #include "atugcc/core/alog.h"

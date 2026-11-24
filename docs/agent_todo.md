@@ -72,7 +72,7 @@ ID는 다시 쓰지 않는다.
 - !BACKLOG | 030-01 | Backend 인터페이스 설계 (concept 또는 순수 인터페이스, `include/atugcc/backend/`, 구현 `src/backends/`)
 - !BACKLOG | 030-02 | PostgreSQL (pqxx) Backend 구현 — KI-009
 
-## Phase 4: 범용 라이브러리 (`libs/`, [후보 목록](/docs/lib_candidates.md)) / 시나리오 테스트 (2/2 DONE)
+## Phase 4: 범용 라이브러리 (`libs/`, [후보 목록](/docs/lib_candidates.md)) / 시나리오 테스트 (3/3 DONE)
 
 ## Phase 6: Game Engine Core (atugcc::engine) — 모든 기능을 플레이그라운드에서도 실습 (2/11 DONE)
 - !BACKLOG | 060-02 | 윈도우 생성 및 메인 게임 루프 관리 (Window & Loop) — `App`과 프레임 단계, 첫 실제 backend, 기록하는 headless backend, 첫 적합성 테스트(규칙 17), 첫 엔진 시나리오 (060-01 Assumption 16, [impl.md](/.agent/rules/impl.md) §5a)
@@ -86,7 +86,7 @@ ID는 다시 쓰지 않는다.
 - !BACKLOG | 060-10 | Steamworks SDK 연동 백엔드 (atugcc::backend::steam)
 
 ## Phase 7: 웹 플레이그라운드 (로컬 전용) (27/31 DONE)
-- !BACKLOG | 070-04 | patterns 트랙 구성 (도메인·상황별 패턴 적용, main.cpp 샘플·example_visualizer 이전) — 패턴별 레슨은 각 패턴 작업(021–024)이 더한다. 이 작업은 트랙 순서, 여러 패턴을 엮는 도메인 시나리오, 기존 샘플 이전
+- !BACKLOG | 070-04 | patterns 트랙 구성 (도메인·상황별 패턴 적용, example_visualizer 이전) — 패턴별 레슨은 각 패턴 작업(021–024)이 더한다. 이 작업은 트랙 순서, 여러 패턴을 엮는 도메인 시나리오, `main.cpp` 데모 중 레슨으로 옮길 것을 고름(`main.cpp`는 비우지 않는 실습 콘솔, 040-03)
 - !BACKLOG | 070-05 | 웹 플레이그라운드 공개 여부 결정 (샌드박스·호스팅) — 사용자 결정 대기
 - !BACKLOG | 070-09 | 플레이그라운드에서 엔진 출력 보기 (창 프레임과 입력을 페이지와 연결) — 060-02, 060-06 선행. 지금 페이지는 텍스트·이벤트 스트림만 보여 준다
 - !BACKLOG | 070-28 | 자동 과제의 풀이 자동 검증 (풀이 치환을 `exercises.toml`에 두고 CTest가 통과를 확인) — 070-17 Assumption 6을 다시 정하는 일. 패턴 레슨 두세 개 뒤에 판단
