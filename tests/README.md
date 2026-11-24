@@ -14,6 +14,8 @@ All commands run from the repository root. On Linux write `python3` instead of `
 
 Lessons add their own tests: `lesson.<id>` with label `lesson` (and `long` for long-running ones). A lesson with `gtest = true` is itself a GoogleTest program and can use the step helper below; the lesson [`testing`](../lessons/tracks/essentials/testing/README.en.md) is a tutorial for this page's tools (GoogleTest, CTest, reports). Its tests are learning material, not one of the three kinds here.
 
+The sample console adds `sample.list`, `sample.all` and `sample.unknown` with label `sample` (root `CMakeLists.txt`, spec 040-03), built when samples and tests are both on. They check that `atugcc_sample` lists its demos, runs every `safe` demo to exit 0, and rejects an unknown name. They are not one of the three kinds either. Run them with `--label sample`.
+
 Why scenarios get a process each: some library settings are made once per process (`configureLogBuffers`, the `ATUGCC_TRACE_OUT` sink, the crash dump target). A fresh process lets every scenario set them up from the start, and lets scenarios run in parallel.
 
 ### Compile-fail checks
@@ -31,7 +33,7 @@ The test `compile_fail.<name>` (label `unit`) builds the target through [`compil
 | I want to run | Command |
 |---|---|
 | everything (the task gate) | `py -3 .agent/scripts/build.py --preset <p> --test` |
-| one kind | `py -3 .agent/scripts/build.py --preset <p> --label unit` (or `scenario`, `probe`, `lesson`) |
+| one kind | `py -3 .agent/scripts/build.py --preset <p> --label unit` (or `scenario`, `probe`, `lesson`, `sample`) |
 | two kinds | `py -3 .agent/scripts/build.py --preset <p> --label "unit\|scenario"` (the label is a regular expression) |
 | some unit tests | `py -3 .agent/scripts/build.py --preset <p> --gtest-filter "Tracer*"` (GoogleTest filter, runs inside `AllTests`) |
 | one scenario | `ctest --preset <p> -R "^scenario.LoggedErrorFlow"` (in a VS Developer prompt on Windows; inside WSL for Linux presets) |

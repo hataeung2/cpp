@@ -12,10 +12,11 @@ Every follow-up or non-blocking finding gets a `KI-NNN` id here and is referred 
 | KI-001 | PLANNED | docs/cpp_evolution | 090-01 | lesson candidates (070-04); `source_location.md` written by 010-08, `format.md` by 070-03, `concepts.md` by 070-11, `filesystem.md` by 070-12 |
 | KI-009 | PLANNED | CMakeLists.txt (PQXX option) | 090-01 | 030-02 |
 | KI-015 | PLANNED | web playground runner (process tracking) | 070-02 | 070-05 (public use, user decision) |
-| KI-023 | PLANNED | legacy pattern headers (namespaces, non-inline definitions) | 090-05 | 021-01, 022-01, 023-03, 023-05, 024-01; 070-04 |
+| KI-023 | PLANNED | legacy pattern headers (namespaces, non-inline definitions) | 090-05 | 021-01, 022-01, 023-03, 023-05, 024-01 |
 | KI-059 | PLANNED | include/atugcc/engine (native handles) | 060-01 | 060-06 |
 | KI-060 | OPEN | .agent/scripts/naming_check.py (two names on main) | 060-01 | — |
 | KI-061 | OPEN | include/atugcc/core, include/atugcc/pattern (comment-only constraints) | 090-15 | — |
+| KI-063 | OPEN | sample/general_structure (does not compile) | 040-03 | — (user: fix it as a demo, or delete it) |
 
 ## KI-001 — `docs/cpp_evolution` pages referenced but missing
 Specs reference six evolution pages that do not exist: `cmake_modernization.md` (spec 01), `concepts.md` (03), `filesystem_format.md` (05), `source_location.md` (06), `trace_console_toggle.md` (08_001), `tracer_benchmarking.md` (08_002). Spec 04 still marks `chrono_format.md` as "(예정)" although the page exists.
@@ -36,8 +37,8 @@ Such a descendant also delays the end of a run: after the main process exits, th
 **Next**: a public playground (070-05) needs real isolation (cgroup or container per run), which also bounds memory and CPU.
 
 ## KI-023 — Legacy pattern headers: global namespaces and non-inline definitions in headers
-`factory.hpp`, `decorator.hpp`, `command.hpp`, `iterator_concept.hpp` and `injection.hpp` under `include/atugcc/pattern/` put their code in top-level namespaces (`factory`, `decorator`, …) instead of `atugcc::pattern::*`, and define functions in the header without `inline` (`factorySample()` and the like; `injection.hpp` has three). A program that includes one of them from two translation units fails to link (multiple definition), so a lesson cannot share them with a unit or a second file. None has a test or Tracer calls; only `main.cpp` uses them, with every sample commented out except `iteratorSample()`. On 2026-10-29 the five samples built on `linux-x64-debug` (`-Wall -Wextra -Werror`) and ran to exit 0 (090-05 testrecord R1). `main.cpp` also keeps commented calls `astate::stateChangeSample()` and `observer::observerSample()` that no longer exist: 020-01 moved State and Observer to `atugcc::pattern::state` / `::observer`.
-**Next**: each pattern task (021-01, 022-01, 023-03, 023-05, 024-01) fixes its own header; 070-04 removes the dead calls when it moves the `main.cpp` samples. Closed with the last of them.
+`factory.hpp`, `decorator.hpp`, `command.hpp`, `iterator_concept.hpp` and `injection.hpp` under `include/atugcc/pattern/` put their code in top-level namespaces (`factory`, `decorator`, …) instead of `atugcc::pattern::*`, and define functions in the header without `inline` (`factorySample()` and the like; `injection.hpp` has three). A program that includes one of them from two translation units fails to link (multiple definition), so a lesson cannot share them with a unit or a second file. None has a test or Tracer calls; only `main.cpp` uses them: since 040-03 each is a demo of the sample console (`atugcc_sample factory`, …), run by the test `sample.all`, and every demo stays in `main.cpp` because of the link failure. On 2026-10-29 the five samples built on `linux-x64-debug` (`-Wall -Wextra -Werror`) and ran to exit 0 (090-05 testrecord R1). 040-03 removed the dead commented calls `astate::stateChangeSample()` and `observer::observerSample()` from `main.cpp`.
+**Next**: each pattern task (021-01, 022-01, 023-03, 023-05, 024-01) fixes its own header and keeps its `main.cpp` demo building (or replaces it). Closed with the last of them.
 **Includes KI-031 (2026-11-06)**: when `terminal_formatter.hpp` moves, restore the console code pages that `detail::enableWindowsAnsi()` changes (as `lessons/support/console_utf8.cpp` does), or move the console setup out of the library header.
 
 ## KI-059 — Engine: how a system exposes native OS and graphics handles
@@ -59,3 +60,7 @@ The mistake-proof rule ([impl.md](/.agent/rules/impl.md) §1a, 090-15) checks on
 
 Each change is an API change of that header, so the header's own task decides it (spec 090-15 Assumption 9).
 **Next**: when a task touches one of these headers, it raises the constraint to the highest level that holds or tags it `CONTRACT: <why>`; the review checklist item (delegation.md §8) asks for it.
+
+## KI-063 — `sample/general_structure/hardware_interfacing_system.hpp` does not compile
+No file included it before 040-03, so it was never built. Included in `main.cpp` for a `hardware` demo, it fails on MSVC: `SystemSyncService` uses `ISystem` before its declaration at line 79 (lines 34, 37, 41), and `MainScheduler` cannot be created because it does not override `ISystem::getState` / `setState` (line 194). It also has `using namespace std;` at file scope (line 16) and discards a `[[nodiscard]]` value (line 70). `recipe_mgr.hpp` next to it was not checked. 040-03 left the demo out (spec History).
+**Next**: the user decides: finish the sketch as a `hardware` demo of the sample console, or delete `sample/general_structure/`.
