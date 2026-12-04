@@ -48,7 +48,7 @@ atugcc/
 - **Modern CMake:** Employs target-centric modern CMake structure (CMake 4.0+).
 - **C++20 modules:** every target that links `atugcc_core` can `import atugcc.core;` instead of including the core headers; both forms can be mixed (includes first). Targets that link `atugcc_engine` can `import atugcc.engine;` the same way. Module scanning is always on. See [`docs/cpp_evolution/modules.en.md`](docs/cpp_evolution/modules.en.md) (spec [070-13](docs/specs/070_13_modules_clang_toolchain.md)).
 - **Platform Agnostic:** Built with MSVC (VS 2026) on Windows and Clang 20 with libstdc++ 14 on Linux, through one `CMakePresets.json`.
-- **FetchContent:** Seamlessly integrates external dependencies (like `pqxx` for PostgreSQL or `gtest`) using CMake's `FetchContent`.
+- **Dependencies:** `gtest` through CMake's `FetchContent`; Boost and, with `ATUGCC_ENABLE_PQXX=ON`, `libpqxx` for PostgreSQL through the vcpkg manifest ([`vcpkg.json`](vcpkg.json), feature `pqxx`) or system packages.
 - **Test-Driven:** Test setups included using GoogleTest (`tests/`).
 - **Pattern Tracer event stream:** set `ATUGCC_TRACE_OUT=<file>` and every `atugcc::pattern::viz::Tracer` writes its events (with source location and a process-wide `seq`) and its Mermaid diagram parts as JSON Lines, without code changes. Schema: [spec 020-05](docs/specs/020_05_tracer_event_stream.md) §2.2.
 - **Logging that survives crashes:** `atugcc::core::Logger` can be shared by any number of threads without a lock on the hot path: each thread writes into its own buffer and one log thread delivers to the history, the live output and an optional file (`Config::filePath`). `Delivery::Sync` returns once the line is written, `flush()` waits for every earlier line. Every way a line can be lost is in the table below (spec [010-09](docs/specs/010_09_logger_thread_buffers.md) §2.4); at run time, dropped lines and log file errors are reported. Read a crash dump with `py -3 tools/read_dump.py log/crash_dump_<time>.log` (`--undelivered`: only lines that may be missing from the file).
@@ -185,6 +185,7 @@ browser ──▶ web/server/server.py (in WSL on Windows, Python on Linux; repo
      "testPresets": [{ "name": "windows-x64-debug-local", "configurePreset": "windows-x64-debug-local", "output": { "outputOnFailure": true } }]
    }
    ```
+4. **PostgreSQL (`ATUGCC_ENABLE_PQXX`)**: off in `CMakePresets.json`, so no build or CI run installs libpq. To turn it on, copy [`CMakeUserPresets.example.json`](CMakeUserPresets.example.json) to `CMakeUserPresets.json` and build `windows-x64-debug-pqxx` or `linux-x64-debug-pqxx` (`build.py --preset windows-x64-debug-pqxx`). On Windows vcpkg installs libpqxx and libpq on the first configure (several minutes once); on Linux without vcpkg install `libpqxx-dev pkg-config`. The `atugcc_sample postgres` demo then appears (spec [030-03](docs/specs/030_03_pqxx_vcpkg.md)). On Windows the preset configures, but `atugcc_sample` does not link yet ([KI-065](docs/known_issues.md), 030-02).
 
 ## Working with AI Agents
 

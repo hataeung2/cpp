@@ -1,0 +1,47 @@
+{
+  "version": 6,
+  "configurePresets": [
+    {
+      "name": "windows-x64-debug-pqxx",
+      "displayName": "Windows x64 Debug + PostgreSQL",
+      "inherits": "windows-x64-debug",
+      "cacheVariables": {
+        "ATUGCC_ENABLE_PQXX": "ON"
+      }
+    },
+    {
+      "name": "linux-x64-debug-pqxx",
+      "displayName": "Linux x64 Debug + PostgreSQL",
+      "inherits": "linux-x64-debug",
+      "cacheVariables": {
+        "ATUGCC_ENABLE_PQXX": "ON"
+      }
+    }
+  ],
+  "buildPresets": [
+    {
+      "name": "windows-x64-debug-pqxx",
+      "configurePreset": "windows-x64-debug-pqxx"
+    },
+    {
+      "name": "linux-x64-debug-pqxx",
+      "configurePreset": "linux-x64-debug-pqxx"
+    }
+  ],
+  "testPresets": [
+    {
+      "name": "windows-x64-debug-pqxx",
+      "configurePreset": "windows-x64-debug-pqxx",
+      "output": {
+        "outputOnFailure": true
+      }
+    },
+    {
+      "name": "linux-x64-debug-pqxx",
+      "configurePreset": "linux-x64-debug-pqxx",
+      "output": {
+        "outputOnFailure": true
+      }
+    }
+  ]
+}

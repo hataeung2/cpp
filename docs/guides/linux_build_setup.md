@@ -35,10 +35,11 @@ sudo apt-get install -y libboost-dev
 ```
 
 ### 4. (Optional) PostgreSQL dependency
-If you use the PQXX target (`ATUGCC_ENABLE_PQXX=ON`), you may also need development headers for PostgreSQL:
+With `ATUGCC_ENABLE_PQXX=ON` the build needs libpqxx. Without vcpkg it comes from system packages (found through their CMake config, else pkg-config):
 ```bash
-sudo apt-get install -y libpq-dev
+sudo apt-get install -y libpqxx-dev pkg-config
 ```
+With a vcpkg root set, the manifest feature `pqxx` installs it instead. The option is off in `CMakePresets.json`; copy `CMakeUserPresets.example.json` to `CMakeUserPresets.json` and build the preset `linux-x64-debug-pqxx` (root README, Environment-Specific Configuration).
 
 ### 5. Check the versions
 ```bash
