@@ -29,6 +29,8 @@ Deferred known issues: revisit when the condition in the Owner column happens. `
 | KI-057 | DEFERRED | CI: web playground tests and playground presets not run | 090-14 | — (with the next task that changes `web/`) |
 | KI-058 | DEFERRED | `observer.hpp` (`Subject` API) | 023-02 | — (an engine task (Phase 6) needs an event system; it adds one lesson for it) |
 | KI-062 | DEFERRED | engine → Tracer bridge as a target (`atugcc_engine_trace`) | 060-01-01 | — (when someone outside a lesson wants to see engine behaviour in the Tracer) |
+| KI-066 | DEFERRED | include/atugcc/backend (Database: transactions, prepared statements, async, pool) | 030-01 | — (when a caller needs one) |
+| KI-067 | DEFERRED | engine `Recorder` vs backend `DatabaseScript::received()` (two record types) | 030-01 | — (when a third layer records, or a lesson shows both) |
 
 ## KI-006 — No size check for hand-written docs diagrams
 [diagrams.md](/.agent/rules/diagrams.md) §4 limits `docs/` diagrams to 1000 × 1400 px, but nothing measures them. `docs/` has no Mermaid block today, so the check has nothing to do yet.
@@ -134,3 +136,11 @@ A lesson task (spec 090-13) finishes when every item of its `checklist.md` has e
 ## KI-062 — Engine: the Recorder → Tracer bridge as its own target
 The engine knows no Tracer (060-01-01 Assumption 2, impl.md §5a). Showing engine behaviour in the playground's Events and diagrams is done by bridge code on the `Recorder` listener that turns each `RecordedCall` into a Tracer event. The first engine lesson writes it as a lesson unit. Code outside the lessons that wants the same view would copy that unit.
 **Next**: when such a need appears, move the bridge into a separate target `atugcc_engine_trace` (depends on `atugcc_engine` and the pattern headers); `atugcc_engine` stays unchanged.
+
+## KI-066 — `Database` has no transactions, prepared statements, async queries or pool
+Spec 030-01 Assumption 6: `query` and `execute`, each statement commits on its own. A multi-statement change cannot be atomic, a repeated statement is parsed each time, and one `Database` serialises its callers on one connection.
+**Next**: the task that first needs one adds it to the facade and every backend (scripted included), with a conformance case.
+
+## KI-067 — Two record types: engine `RecordedCall` and backend `ReceivedStatement`
+The engine records boundary calls in `Recorder` (060-01-01); the backend layer cannot use it (layers, spec 030-01 Assumption 2), so `DatabaseScript` keeps its own `received()` list (Assumption 8).
+**Next**: when a third layer records, or a lesson or viewer shows both side by side, consider moving a common record type into core (needs `BackendAccess` keys per layer).

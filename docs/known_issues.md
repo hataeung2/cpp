@@ -19,6 +19,7 @@ Every follow-up or non-blocking finding gets a `KI-NNN` id here and is referred 
 | KI-063 | OPEN | sample/general_structure (does not compile) | 040-03 | — (user: fix it as a demo, or delete it) |
 | KI-064 | PLANNED | sample/sql_postgre.hpp (connection string in code) | 030-03 | 030-02 |
 | KI-065 | PLANNED | CMakeLists.txt / Windows link with libpqxx (LNK2005) | 030-03 | 030-02 |
+| KI-068 | OPEN | .agent/scripts/subagent_run.py (`argon` alias: model gone from agy) | 030-01 | — |
 
 ## KI-001 — `docs/cpp_evolution` pages referenced but missing
 Specs reference six evolution pages that do not exist: `cmake_modernization.md` (spec 01), `concepts.md` (03), `filesystem_format.md` (05), `source_location.md` (06), `trace_console_toggle.md` (08_001), `tracer_benchmarking.md` (08_002). Spec 04 still marks `chrono_format.md` as "(예정)" although the page exists.
@@ -75,3 +76,7 @@ The `postgres` demo opens `pqxx::connection` with a literal string that holds th
 ## KI-065 — Windows: a target that links the libpqxx DLL fails with LNK2005
 vcpkg builds libpqxx for `x64-windows` as a DLL. `pqxx::zview` and `pqxx::prepped` are `PQXX_LIBEXPORT` classes derived from `std::string_view`, so MSVC exports the base's members from `pqxx.dll`. `atugcc_sample` also links `atugcc_core`, whose objects (first `memory_dump.cpp.obj`) define the same `std::basic_string_view<char>` members: LNK2005, LNK1169. Configure works, every other target builds; Linux (shared `.so`) links and runs.
 **Next**: 030-02 (user decision 2026-12-04). Candidates: libpqxx and libpq static on Windows through an overlay triplet only when PQXX is on, or pqxx inside the backend's own library whose interface carries no pqxx or `std` types (both together are possible). Not `/FORCE:MULTIPLE`.
+
+## KI-068 — `argon` alias in `subagent_run.py` names a model agy no longer offers
+`gemini-4-argon-high` is not in agy's model list (found 2026-12-04 with `flash`, which was moved to `gemini-4-hydrogen-medium`). The implementer chain step 3 and the reviewer chain step 2 (delegation.md §6) fail with "model is not recognized" until it is changed.
+**Next**: the user picks the replacement (agy lists Gemini 4 Neon, Carbon, Hydrogen and Orchestrator (Argon)); update the alias and `test_agent_scripts.py`.

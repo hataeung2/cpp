@@ -131,6 +131,9 @@ target_sources(atugcc_core
 # Engine (spec 060-01): target atugcc_engine in src/engine/CMakeLists.txt (spec 040-03)
 add_subdirectory(src/engine)
 
+# Backend layer (spec 030-01): target atugcc_backend in src/backend/CMakeLists.txt
+add_subdirectory(src/backend)
+
 # Dependencies: PQXX (optional, spec 030-03). libpqxx with its libpq comes from the
 # vcpkg manifest feature "pqxx" (selected above) or, without vcpkg, from system
 # packages: its CMake config, else pkg-config (Ubuntu: libpqxx-dev pkg-config).
@@ -238,7 +241,7 @@ endif()
 
 
 # Install
-install(TARGETS atugcc_core atugcc_engine atugcc_headers
+install(TARGETS atugcc_core atugcc_engine atugcc_backend atugcc_headers
   EXPORT atugccTargets
   FILE_SET CXX_MODULES DESTINATION include  # BASE_DIRS modules: include/atugcc/core.cppm, next to the headers
   ARCHIVE DESTINATION lib

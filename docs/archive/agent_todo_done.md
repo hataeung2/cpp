@@ -33,6 +33,7 @@ DONE tasks. `py -3 .agent/scripts/archive_docs.py` moves a task here from docs/a
 - !DONE | 023-02 | [Observer — concept 기반 이벤트 시스템 브로드캐스트 및 수신부 시퀀스 시각화](/docs/specs/023_02_observer_lesson.md) — `notifyObservers()` 사본 순회(알림 중 구독·중첩 setData 안전), 테스트 2, 시나리오 `TracedObserver`, 레슨 `patterns/sensor_observers`; 후속 KI-058 (branch: `feature/023-02-observer-lesson`)
 
 ## Phase 3: Pluggable Backend 레이어 (atugcc::backend)
+- !DONE | 030-01 | [atugcc::backend 구조와 첫 시스템 Database — facade, backend 인터페이스, scripted backend](/docs/specs/030_01_backend_database.md) — `atugcc_backend`, `Database`, scripted backend, impl.md §5b; KI-066, KI-067, KI-068 (branch: `feature/030-01-backend-database`)
 - !DONE | 030-03 | [libpqxx를 vcpkg·시스템 패키지에서 — PQXX ON일 때 Windows configure](/docs/specs/030_03_pqxx_vcpkg.md) — KI-009 닫음; Windows 링크는 KI-065(030-02) (branch: `feature/030-03-pqxx-vcpkg`)
 
 ## Phase 4: 범용 라이브러리 (`libs/`, [후보 목록](/docs/lib_candidates.md)) / 시나리오 테스트
