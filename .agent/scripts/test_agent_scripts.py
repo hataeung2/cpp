@@ -53,7 +53,7 @@ class SubagentRunTest(unittest.TestCase):
 
     def test_resolve_spec_aliases(self) -> None:
         spec_table: dict[str, tuple[str, str]] = {
-            "flash": ("agy", "gemini-3.8-flash-medium"),
+            "flash": ("agy", "gemini-4-hydrogen-medium"),
             "argon": ("agy", "gemini-4-argon-high"),
             "sonnet": ("agy", "claude-sonnet-5-5-medium"),
             "opus": ("agy", "claude-opus-5-5-high"),
@@ -254,7 +254,7 @@ class SubagentRunTest(unittest.TestCase):
     def test_build_command_agy_edit(self) -> None:
         repo_root = Path("repo")
         exe = "agy"
-        model_id = "gemini-3.8-flash-medium"
+        model_id = "gemini-4-hydrogen-medium"
         prompt = "Write code"
         argv, stdin = subagent_run.build_command(
             "agy",
@@ -281,7 +281,7 @@ class SubagentRunTest(unittest.TestCase):
     def test_build_command_agy_read_only(self) -> None:
         repo_root = Path("repo")
         exe = "agy"
-        model_id = "gemini-3.8-flash-medium"
+        model_id = "gemini-4-hydrogen-medium"
         prompt = "Review code"
         conv_id = "conv-12345"
         argv, stdin = subagent_run.build_command(
@@ -517,7 +517,7 @@ class SubagentRunTest(unittest.TestCase):
             self.assertEqual(data["response"], "Agy completed successfully")
             self.assertEqual(data["alias"], "flash")
             self.assertEqual(data["cli"], "agy")
-            self.assertEqual(data["model"], "gemini-3.8-flash-medium")
+            self.assertEqual(data["model"], "gemini-4-hydrogen-medium")
             self.assertEqual(data["exit_code"], 0)
 
             printed = buf.getvalue()
