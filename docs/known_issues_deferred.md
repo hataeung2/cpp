@@ -8,7 +8,6 @@ Deferred known issues: revisit when the condition in the Owner column happens. `
 | KI-010 | DEFERRED | `formatDiagram` (Mermaid titles) | 020-04 | — (a Markdown output task; the web is not affected) |
 | KI-016 | DEFERRED | `JsonLinesEventSink` flush interval (liveness) | 020-06 | — (accepted by 070-06; a revisit condition of 070-06 §2.4) |
 | KI-018 | DEFERRED | `npm run dev` start stall (`DevLaunchTest`) | 070-02-01 | — (investigate on the next occurrence) |
-| KI-020 | DEFERRED | `PlaygroundServer` span-flood pause under host load | 070-08 | — (investigate on the next occurrence) |
 | KI-022 | DEFERRED | Tracer recording cost (messages, transitions, nodes) | 090-05 | — (when a lesson or feature needs the numbers) |
 | KI-028 | DEFERRED | log consumer thread throughput ceiling | 010-09 | — (when a program needs more than ~0.5–0.8 M lines/s) |
 | KI-029 | DEFERRED | log map arena has a fixed size | 010-10 | — (when a program has more live threads than `mappedBytes` holds) |
@@ -48,10 +47,6 @@ Deferred known issues: revisit when the condition in the Owner column happens. `
 During 070-02-01, `tools/test_playground.py` `DevLaunchTest` failed in four groups of consecutive runs (4, 5, 1, 1), each the first runs after `tools/playground.py` had been rewritten (an edit, a mutation-test restore, or `git switch` / merge): the launcher was alive and had printed `dev page:`, but `npm run dev` wrote not even its `> atugcc-playground@0.1.0 dev` banner within 30 s, so the page port refused connections. Between and after the groups, about 40 full runs passed (3–4 s each), `npm run dev` alone started 12/12 times in under 1 s, and the stall could not be brought back by rewriting `tools/playground.py` before a run. Cause unknown (candidates: console input shared by `wsl.exe` and `npm.cmd`, which both inherit the launcher's stdin; a host-side scan or lock). The test now fails at once when the launcher has ended and prints the launcher's whole output on failure.
 **Next**: on the next occurrence, read that output; if `npm` is stuck before its banner, try `stdin=subprocess.DEVNULL` for the `wsl.exe` server (it never reads input) and see whether the stall goes away.
 2026-11-04 (070-02-02): one failure in `tools/test_playground.py` (27 tests, 47.8 s instead of 9–14 s) on the first full run after a mutation restore rewrote `tools/playground.py`; the failing test's output was not kept. 7 later runs passed, 2 right after a rewrite.
-
-## KI-020 — `test_span_flood_keeps_memory_flat` failed once under host load
-During 070-08 the full `linux-x64-debug` suite ran while the same machine built the frontend (Vite), drove headless Edge and served a second playground. `PlaygroundServer` failed one check: longest pause between span updates 1.01 s (limit 0.5 s). Run alone right after, it passed twice (0.23 s, 0.21 s); 070-06 recorded 0.32 s. 070-08 changed no server code.
-**Next**: if it fails again without other load on the host, look at the server's tick under load; otherwise consider measuring the pause in CPU time of the server or relaxing the limit for shared hosts.
 
 ## KI-022 — Tracer cost of messages, transitions and nodes is not measured
 Cancelled task 020-03 ([spec](/docs/specs/08_002_benchmark.md)) planned to report the cost of repeated `recordMessage`, `recordTransition` and `pushNode`, and of dedicated console output on/off. 020-06 measures only span recording (`tests/pattern/span_cost_probe.cpp`, CTest `SpanCost`, 020-06 AC-6 and AC-8), which the user judged enough on 2026-10-29.

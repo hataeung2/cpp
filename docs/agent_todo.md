@@ -23,7 +23,7 @@
 **B. 레슨과 엔진 병행** (A3 다음, 023-02 Observer 레슨과 060-01 스펙 재검토부터. 그 뒤 두 줄에서 번갈아 하나씩 고른다)
 - 레슨 줄: 헤더가 있는 패턴(023-02 Observer 레슨 → 021-01 → 022-01 → 023-03 → 023-05 → 024-01, 각자 KI-023의 몫을 닫음) → 070-04 patterns 트랙 구성 → 새 패턴(021-02, 021-03, 022-02 ~ 022-05, 023-04, 023-06).
 - 엔진 줄(제안 순서: 지금의 텍스트 플레이그라운드에서 바로 실습할 수 있는 것부터): 060-01 → 010-11 실수 방지 도구 → 090-15 실수 방지 원칙 → 060-01-01 시스템 공통 계약 → 060-04 수학 → 060-05 ECS → 060-02 창·루프 → 070-09 엔진 출력 보기 → 060-03 입력 → (L02 slot map, 리소스 handle) → 060-06 RHI → 060-07 자원 → 060-08 물리 → 060-09 씬 → 060-10 Steam. 엔진 기능마다 레슨을 하나씩 더한다.
-- backend 레이어: 030-01은 060-01의 규칙([impl.md](/.agent/rules/impl.md) §5a)을 따르며 060-01 바로 뒤에, 030-02(KI-009)는 DB가 필요해질 때.
+- backend 레이어 (사용자 결정 2026-12-04: 030-03 다음 작업): 030-01(060-01의 규칙 [impl.md](/.agent/rules/impl.md) §5a를 따름) → 030-02(KI-064, KI-065).
 
 **그 밖**
 - 사용자 결정 대기: 070-05 공개 여부(KI-015).
@@ -68,9 +68,9 @@ ID는 다시 쓰지 않는다.
 ## Phase 2.4: 아키텍처 패턴 (Architectural Patterns) (0/1 DONE)
 - !BACKLOG | 024-01 | DI (Dependency Injection) — concept 기반 컨테이너 의존성 주입 연결 트리 구조 시각화 — 있음: `injection.hpp`(legacy, 샘플 동작 확인 2026-10-29). 남은 일: `atugcc::pattern` 이전, Tracer 연결, 테스트, 레슨 (KI-023)
 
-## Phase 3: Pluggable Backend 레이어 (atugcc::backend) (0/2 DONE)
+## Phase 3: Pluggable Backend 레이어 (atugcc::backend) (1/3 DONE)
 - !BACKLOG | 030-01 | Backend 인터페이스 설계 (concept 또는 순수 인터페이스, `include/atugcc/backend/`, 구현 `src/backends/`)
-- !BACKLOG | 030-02 | PostgreSQL (pqxx) Backend 구현 — KI-009
+- !BACKLOG | 030-02 | PostgreSQL (pqxx) Backend 구현 — KI-064, KI-065
 
 ## Phase 4: 범용 라이브러리 (`libs/`, [후보 목록](/docs/lib_candidates.md)) / 시나리오 테스트 (3/3 DONE)
 

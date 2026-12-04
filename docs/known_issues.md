@@ -10,13 +10,15 @@ Every follow-up or non-blocking finding gets a `KI-NNN` id here and is referred 
 | ID | Status | Area | Found | Owner |
 |---|---|---|---|---|
 | KI-001 | PLANNED | docs/cpp_evolution | 090-01 | lesson candidates (070-04); `source_location.md` written by 010-08, `format.md` by 070-03, `concepts.md` by 070-11, `filesystem.md` by 070-12 |
-| KI-009 | PLANNED | CMakeLists.txt (PQXX option) | 090-01 | 030-02 |
 | KI-015 | PLANNED | web playground runner (process tracking) | 070-02 | 070-05 (public use, user decision) |
+| KI-020 | OPEN | `PlaygroundServer` span-flood pause under host load | 070-08 | — (revisit condition met 2026-12-04, 030-03) |
 | KI-023 | PLANNED | legacy pattern headers (namespaces, non-inline definitions) | 090-05 | 021-01, 022-01, 023-03, 023-05, 024-01 |
 | KI-059 | PLANNED | include/atugcc/engine (native handles) | 060-01 | 060-06 |
 | KI-060 | OPEN | .agent/scripts/naming_check.py (two names on main) | 060-01 | — |
 | KI-061 | OPEN | include/atugcc/core, include/atugcc/pattern (comment-only constraints) | 090-15 | — |
 | KI-063 | OPEN | sample/general_structure (does not compile) | 040-03 | — (user: fix it as a demo, or delete it) |
+| KI-064 | PLANNED | sample/sql_postgre.hpp (connection string in code) | 030-03 | 030-02 |
+| KI-065 | PLANNED | CMakeLists.txt / Windows link with libpqxx (LNK2005) | 030-03 | 030-02 |
 
 ## KI-001 — `docs/cpp_evolution` pages referenced but missing
 Specs reference six evolution pages that do not exist: `cmake_modernization.md` (spec 01), `concepts.md` (03), `filesystem_format.md` (05), `source_location.md` (06), `trace_console_toggle.md` (08_001), `tracer_benchmarking.md` (08_002). Spec 04 still marks `chrono_format.md` as "(예정)" although the page exists.
@@ -27,14 +29,15 @@ Specs reference six evolution pages that do not exist: `cmake_modernization.md` 
 **Update (070-11)**: [`concepts.md`](/docs/cpp_evolution/concepts.md) is written (lesson `concepts`).
 **Update (070-12)**: [`filesystem.md`](/docs/cpp_evolution/filesystem.md) is written (lesson `filesystem_paths`), the filesystem half of `filesystem_format.md`. Still open: the pages of 070-04 and keeping the existing pages true to the code.
 
-## KI-009 — PostgreSQL include path in `CMakeLists.txt`
-With `ATUGCC_ENABLE_PQXX=ON` on Windows, `CMakeLists.txt` sets `PostgreSQL_INCLUDE_DIR` to one machine's install directory. The option is off by default, so no preset is affected.
-**Next**: 030-02 (pqxx adapter) moves it to a cache variable or `find_package(PostgreSQL)`.
-
 ## KI-015 — A lesson can leave a process the playground does not track
 `web/server/runner.py` runs every build and lesson in its own session and kills the process group on Stop, on the time limit and after the program exits. A descendant that calls `setsid()` (or double-forks into a new session) leaves that group and survives the run; if it keeps the output pipe open, a reader thread stays blocked (a daemon thread, so the server still exits). Spec 070-02 accepts this: the playground is local and runs the user's own lessons. Found by codex review of 070-02 U3.
 Such a descendant also delays the end of a run: after the main process exits, the runner waits up to 2 s per output reader for the pipe to close, so `done` can come later than the 1 s that Stop promises (codex review of 070-06 U4; unchanged by 070-06).
 **Next**: a public playground (070-05) needs real isolation (cgroup or container per run), which also bounds memory and CPU.
+
+## KI-020 — `test_span_flood_keeps_memory_flat` failed once under host load
+During 070-08 the full `linux-x64-debug` suite ran while the same machine built the frontend (Vite), drove headless Edge and served a second playground. `PlaygroundServer` failed one check: longest pause between span updates 1.01 s (limit 0.5 s). Run alone right after, it passed twice (0.23 s, 0.21 s); 070-06 recorded 0.32 s. 070-08 changed no server code.
+**Next**: if it fails again without other load on the host, look at the server's tick under load; otherwise consider measuring the pause in CPU time of the server or relaxing the limit for shared hosts.
+**Update (030-03)**: failed again on 2026-12-04 in a full `linux-x64-debug --fresh --test` run (WSL, build tree on `/mnt/c`) with no other build or test on the host: longest pause 1.82 s. Re-run of `--label probe` right after: passed. 030-03 changed only the PQXX build path (off in this preset). The revisit condition is met.
 
 ## KI-023 — Legacy pattern headers: global namespaces and non-inline definitions in headers
 `factory.hpp`, `decorator.hpp`, `command.hpp`, `iterator_concept.hpp` and `injection.hpp` under `include/atugcc/pattern/` put their code in top-level namespaces (`factory`, `decorator`, …) instead of `atugcc::pattern::*`, and define functions in the header without `inline` (`factorySample()` and the like; `injection.hpp` has three). A program that includes one of them from two translation units fails to link (multiple definition), so a lesson cannot share them with a unit or a second file. None has a test or Tracer calls; only `main.cpp` uses them: since 040-03 each is a demo of the sample console (`atugcc_sample factory`, …), run by the test `sample.all`, and every demo stays in `main.cpp` because of the link failure. On 2026-10-29 the five samples built on `linux-x64-debug` (`-Wall -Wextra -Werror`) and ran to exit 0 (090-05 testrecord R1). 040-03 removed the dead commented calls `astate::stateChangeSample()` and `observer::observerSample()` from `main.cpp`.
@@ -64,3 +67,11 @@ Each change is an API change of that header, so the header's own task decides it
 ## KI-063 — `sample/general_structure/hardware_interfacing_system.hpp` does not compile
 No file included it before 040-03, so it was never built. Included in `main.cpp` for a `hardware` demo, it fails on MSVC: `SystemSyncService` uses `ISystem` before its declaration at line 79 (lines 34, 37, 41), and `MainScheduler` cannot be created because it does not override `ISystem::getState` / `setState` (line 194). It also has `using namespace std;` at file scope (line 16) and discards a `[[nodiscard]]` value (line 70). `recipe_mgr.hpp` next to it was not checked. 040-03 left the demo out (spec History).
 **Next**: the user decides: finish the sketch as a `hardware` demo of the sample console, or delete `sample/general_structure/`.
+
+## KI-064 — Connection string with a password in `sample/sql_postgre.hpp`
+The `postgres` demo opens `pqxx::connection` with a literal string that holds the database name, user and password. The Core rule says no connection strings in code. 030-03 only changed how libpqxx is found (spec 030-03 Assumption 7).
+**Next**: 030-02 (pqxx backend) reads the connection from configuration (environment variable or a git-ignored file) and the demo uses it.
+
+## KI-065 — Windows: a target that links the libpqxx DLL fails with LNK2005
+vcpkg builds libpqxx for `x64-windows` as a DLL. `pqxx::zview` and `pqxx::prepped` are `PQXX_LIBEXPORT` classes derived from `std::string_view`, so MSVC exports the base's members from `pqxx.dll`. `atugcc_sample` also links `atugcc_core`, whose objects (first `memory_dump.cpp.obj`) define the same `std::basic_string_view<char>` members: LNK2005, LNK1169. Configure works, every other target builds; Linux (shared `.so`) links and runs.
+**Next**: 030-02 (user decision 2026-12-04). Candidates: libpqxx and libpq static on Windows through an overlay triplet only when PQXX is on, or pqxx inside the backend's own library whose interface carries no pqxx or `std` types (both together are possible). Not `/FORCE:MULTIPLE`.

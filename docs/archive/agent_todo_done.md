@@ -32,6 +32,9 @@ DONE tasks. `py -3 .agent/scripts/archive_docs.py` moves a task here from docs/a
 - !DONE | 023-01 | [State — std::variant + std::visit 상태 머신 전이(기존 상태 -> 새 상태) 흐름도 출력](/docs/specs/08_pattern_visualizer.md) — legacy, 020-01에서 구현(`state.hpp`, Tracer, `StateMachineTest`), 레슨 `02_patterns/01_device_state_machine`; 090-05에서 동기화 (branch: `feature/pattern-visualizer`)
 - !DONE | 023-02 | [Observer — concept 기반 이벤트 시스템 브로드캐스트 및 수신부 시퀀스 시각화](/docs/specs/023_02_observer_lesson.md) — `notifyObservers()` 사본 순회(알림 중 구독·중첩 setData 안전), 테스트 2, 시나리오 `TracedObserver`, 레슨 `patterns/sensor_observers`; 후속 KI-058 (branch: `feature/023-02-observer-lesson`)
 
+## Phase 3: Pluggable Backend 레이어 (atugcc::backend)
+- !DONE | 030-03 | [libpqxx를 vcpkg·시스템 패키지에서 — PQXX ON일 때 Windows configure](/docs/specs/030_03_pqxx_vcpkg.md) — KI-009 닫음; Windows 링크는 KI-065(030-02) (branch: `feature/030-03-pqxx-vcpkg`)
+
 ## Phase 4: 범용 라이브러리 (`libs/`, [후보 목록](/docs/lib_candidates.md)) / 시나리오 테스트
 - !DONE | 040-01 | [shape / sound를 `sample/`로 옮기고 `libs/`를 라이브러리별 폴더 구조로 (KI-044)](/docs/specs/040_01_shape_sound_to_sample.md) — main에 병합. `sample/libs/`(samples를 켤 때만 빌드), `namespace sample`(Windows GDI `Rectangle()`과의 충돌), camelCase, `libs/CMakeLists.txt`는 구조 주석만. 후보를 고르면 `040-SS` 줄을 더한다([후보 목록](/docs/lib_candidates.md)). KI-044 종료, KI-046 (branch: `feature/040-01-shape-sound-to-sample`)
 - !DONE | 040-02 | [CTest 시나리오 테스트: 단위 테스트 외에 시나리오를 추가하고 실행하는 기능 (GoogleTest 기반)](/docs/specs/040_02_ctest_scenario_tests.md) — main에 병합. 단계 도우미 `atugcc::test::Scenario`, 첫 시나리오 S1·S2, 별도 실행 파일 `atugcc_scenarios`, 시나리오마다 프로세스 하나(`scenario.<Suite>.<Name>`), label `unit`/`scenario`/`probe`, `build.py --label`, 테스트 리포트 `build.py --report`(`out/test-reports/`), 사용 안내 `tests/README.md`. KI-041 (branch: `feature/040-02-ctest-scenario-tests`)

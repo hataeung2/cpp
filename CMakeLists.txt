@@ -6,6 +6,13 @@ cmake_minimum_required(VERSION 4.0)
 # toolchain, vcpkg installs the manifest (vcpkg.json) on configure; without one,
 # find_package() uses system packages.
 # Machine paths stay out of CMakePresets.json (docs/agent_start_prompt.md, rule 1).
+# PostgreSQL (libpqxx) is optional. The vcpkg manifest feature must be chosen before
+# project(), so the option is declared here.
+option(ATUGCC_ENABLE_PQXX "Enable PostgreSQL support" OFF)
+if(ATUGCC_ENABLE_PQXX)
+  list(APPEND VCPKG_MANIFEST_FEATURES pqxx)
+endif()
+
 if(NOT DEFINED CMAKE_TOOLCHAIN_FILE)
   foreach(_atugcc_vcpkg_env ATUGCC_VCPKG_ROOT VCPKG_ROOT)
     if(DEFINED ENV{${_atugcc_vcpkg_env}} AND EXISTS "$ENV{${_atugcc_vcpkg_env}}/scripts/buildsystems/vcpkg.cmake")
@@ -24,7 +31,6 @@ project(
 )
 
 # Options
-option(ATUGCC_ENABLE_PQXX "Enable PostgreSQL support" OFF)
 option(ATUGCC_BUILD_TESTS "Build tests" ON)
 option(ATUGCC_BUILD_SAMPLES "Build samples" ON)
 option(ATUGCC_BUILD_LESSONS "Build lessons (lessons/, spec 070-01)" ON)
@@ -125,17 +131,23 @@ target_sources(atugcc_core
 # Engine (spec 060-01): target atugcc_engine in src/engine/CMakeLists.txt (spec 040-03)
 add_subdirectory(src/engine)
 
-# Dependencies: PQXX (Optional)
+# Dependencies: PQXX (optional, spec 030-03). libpqxx with its libpq comes from the
+# vcpkg manifest feature "pqxx" (selected above) or, without vcpkg, from system
+# packages: its CMake config, else pkg-config (Ubuntu: libpqxx-dev pkg-config).
 if (ATUGCC_ENABLE_PQXX)
-  include(FetchContent)
-  FetchContent_Declare(
-    pqxx
-    URL https://github.com/jtv/libpqxx/archive/refs/tags/7.9.2.zip
-  )
-  FetchContent_MakeAvailable(pqxx)
-  if (CMAKE_SYSTEM_NAME MATCHES "Windows")
-    set(PostgreSQL_INCLUDE_DIR "C:/Program Files/PostgreSQL/17/include")
-    target_include_directories(pqxx PUBLIC ${PostgreSQL_INCLUDE_DIR})
+  find_package(libpqxx CONFIG QUIET)
+  if (NOT TARGET libpqxx::pqxx)
+    find_package(PkgConfig QUIET)
+    if (PkgConfig_FOUND)
+      pkg_check_modules(libpqxx QUIET IMPORTED_TARGET libpqxx)
+    endif()
+    if (NOT TARGET PkgConfig::libpqxx)
+      message(FATAL_ERROR
+        "ATUGCC_ENABLE_PQXX=ON but libpqxx was not found. Use vcpkg (VCPKG_ROOT or "
+        "ATUGCC_VCPKG_ROOT; the manifest feature 'pqxx' installs it) or install the "
+        "system packages (Ubuntu: libpqxx-dev pkg-config).")
+    endif()
+    add_library(libpqxx::pqxx ALIAS PkgConfig::libpqxx)
   endif()
 endif()
 
@@ -171,7 +183,7 @@ if (ATUGCC_BUILD_SAMPLES)
     add_debug_symbol_split(atugcc_pattern_example)
   endif()
   if (ATUGCC_ENABLE_PQXX)
-    target_link_libraries(atugcc_sample PRIVATE pqxx)
+    target_link_libraries(atugcc_sample PRIVATE libpqxx::pqxx)
     target_compile_definitions(atugcc_sample PRIVATE ATUGCC_ENABLE_PQXX)
   endif()
   if(UNIX)

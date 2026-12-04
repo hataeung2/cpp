@@ -10,6 +10,7 @@ Closed known issues. `py -3 .agent/scripts/archive_docs.py` moves a KI here when
 | KI-005 | CLOSED | pattern visualizer (all diagram backends) | 090-01 | closed by 020-04 |
 | KI-007 | CLOSED | Windows build / Boost | 090-01 | closed by 090-03 |
 | KI-008 | CLOSED | `.claude/hooks/guard.py` | 090-01 | closed by 090-06 |
+| KI-009 | CLOSED | CMakeLists.txt (PQXX option) | 090-01 | 030-03 |
 | KI-011 | CLOSED | lesson and example output on Windows consoles | 020-04 | closed by 090-06 |
 | KI-012 | CLOSED | `.agent/scripts/build.py` (`--gtest-filter` on TSan) | 020-05 | closed by 090-06 |
 | KI-013 | CLOSED | `core::Logger` (source location) | 070-01 | closed by 010-08 |
@@ -59,6 +60,11 @@ The sequence output of all three backends (`mermaid_formatter.hpp`, `plantuml_fo
 `guard.py` checks the whole command line, so a command that only *mentions* an ad-hoc configure (a heredoc writing test data, a `grep` for the pattern) is refused. Seen once in 090-01 while adding the hook's own tests.
 **Workaround**: put such text in a file and run the file. A fix would strip quoted strings and heredoc bodies before matching.
 **Closed** by 090-06, differently from the fix above (stripping text would let `bash -c "…"` through and keep unquoted false positives such as `grep -B 3`): `.agent/scripts/shell_commands.py` splits the command into the simple commands that would run (Bash and PowerShell rules) and the guard judges only the program position; shell strings, substitutions and text fed to a shell are judged inside; a command it cannot split falls back to the old regex. Before: 7 of 13 sample commands wrongly refused, 1 missed; the commit-on-main check had the same flaw (spec 090-06 AC-1–AC-4).
+
+## KI-009 — PostgreSQL include path in `CMakeLists.txt`
+With `ATUGCC_ENABLE_PQXX=ON` on Windows, `CMakeLists.txt` sets `PostgreSQL_INCLUDE_DIR` to one machine's install directory. The option is off by default, so no preset is affected.
+**Next**: 030-02 (pqxx adapter) moves it to a cache variable or `find_package(PostgreSQL)`.
+**Closed** (030-03): libpqxx with its libpq comes from the vcpkg manifest feature `pqxx` or from system packages (`find_package(libpqxx)`, else pkg-config); the path and the FetchContent of libpqxx are gone. Windows configure with `ATUGCC_ENABLE_PQXX=ON` works.
 
 ## KI-011 — `×` may print garbled on non-UTF-8 Windows consoles
 Counts use the UTF-8 sign `×` (`C3 97`). `atugcc_pattern_example` does not switch the Windows console to UTF-8, so a cp949 console can show mojibake. Library output (strings) is correct UTF-8.

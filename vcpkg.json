@@ -4,5 +4,13 @@
   "version-string": "0.1.0",
   "dependencies": [
     "boost-lockfree"
-  ]
+  ],
+  "features": {
+    "pqxx": {
+      "description": "PostgreSQL client (libpqxx with libpq), turned on by ATUGCC_ENABLE_PQXX",
+      "dependencies": [
+        "libpqxx"
+      ]
+    }
+  }
 }
