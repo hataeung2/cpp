@@ -1,4 +1,4 @@
-// Public engine headers include only standard and atugcc headers (spec 060-01 AC-3, plan D4).
+// Public engine and backend headers include only standard and atugcc headers (spec 060-01 AC-3, plan D4; spec 030-01 AC-7).
 #include <gtest/gtest.h>
 
 #include <algorithm>
@@ -116,12 +116,11 @@ TEST(EngineHeaders, ClassifierRejectsThirdPartyAndPlatformHeaders) {
     EXPECT_TRUE(isAllowedInclude("\"atugcc/engine/error.hpp\""));
 }
 
-TEST(EngineHeaders, OnlyStdAndAtugccIncludes) {
-    const std::filesystem::path engineDir = std::filesystem::path(ATUGCC_SOURCE_DIR) / "include/atugcc/engine";
-    ASSERT_TRUE(std::filesystem::exists(engineDir));
+void verifyDirectoryIncludes(const std::filesystem::path& headerDir) {
+    ASSERT_TRUE(std::filesystem::exists(headerDir));
 
     std::size_t count = 0;
-    for (const auto& entry : std::filesystem::recursive_directory_iterator(engineDir)) {
+    for (const auto& entry : std::filesystem::recursive_directory_iterator(headerDir)) {
         // Every file, whatever its extension (.hpp, .h, .inl): a public header is any file here.
         if (entry.is_regular_file()) {
             ++count;
@@ -138,6 +137,14 @@ TEST(EngineHeaders, OnlyStdAndAtugccIncludes) {
         }
     }
     ASSERT_GE(count, 1u);
+}
+
+TEST(EngineHeaders, OnlyStdAndAtugccIncludes) {
+    verifyDirectoryIncludes(std::filesystem::path(ATUGCC_SOURCE_DIR) / "include/atugcc/engine");
+}
+
+TEST(BackendHeaders, OnlyStdAndAtugccIncludes) {
+    verifyDirectoryIncludes(std::filesystem::path(ATUGCC_SOURCE_DIR) / "include/atugcc/backend");
 }
 
 } // namespace

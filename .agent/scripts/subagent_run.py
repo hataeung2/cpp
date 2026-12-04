@@ -25,7 +25,7 @@ from pathlib import Path
 REPO_ROOT = Path(__file__).resolve().parents[2]
 
 ALIASES: dict[str, tuple[str, str]] = {
-    "flash": ("agy", "gemini-3.8-flash-medium"),
+    "flash": ("agy", "gemini-4-hydrogen-medium"),
     "argon": ("agy", "gemini-4-argon-high"),
     "sonnet": ("agy", "claude-sonnet-5-5-medium"),
     "opus": ("agy", "claude-opus-5-5-high"),

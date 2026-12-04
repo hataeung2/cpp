@@ -16,12 +16,16 @@ set(TEST_SOURCES
   ../tests/core/test_dump_handle.cpp
   ../tests/core/test_posix_dump.cpp
   ../tests/core/test_timestamp.cpp
+  ../tests/backend/test_backend_error.cpp
+  ../tests/backend/test_database.cpp
+  ../tests/backend/database_conformance.cpp
   ../tests/engine/test_engine_error.cpp
   ../tests/engine/test_engine_headers.cpp
   ../tests/engine/test_recording.cpp
   ../tests/modules/test_core_module.cpp
   ../tests/modules/test_core_module_mixed.cpp
   ../tests/modules/test_engine_module.cpp
+  ../tests/modules/test_backend_module.cpp
   ../tests/pattern/test_visualizer.cpp
   ../tests/pattern/test_diagram_split.cpp
   ../tests/pattern/test_diagram_range.cpp
@@ -37,6 +41,7 @@ target_link_libraries(atugcc_tests PRIVATE
   atugcc_headers
   atugcc_core
   atugcc_engine
+  atugcc_backend
   gtest
   gtest_main
   gmock
@@ -54,7 +59,7 @@ endif()
 # Scenario::workDir() root (tests/scenario/scenario.hpp; ScenarioStepTest uses it too)
 set(ATUGCC_SCENARIO_WORK_ROOT ${CMAKE_CURRENT_BINARY_DIR}/scenario_work)
 target_compile_definitions(atugcc_tests PRIVATE ATUGCC_SCENARIO_WORK_ROOT="${ATUGCC_SCENARIO_WORK_ROOT}")
-# EngineHeaders reads the engine's public headers, spec 060-01 AC-3
+# EngineHeaders and BackendHeaders read the public headers, spec 060-01 AC-3, spec 030-01 AC-7
 target_compile_definitions(atugcc_tests PRIVATE ATUGCC_SOURCE_DIR="${atugcc_SOURCE_DIR}")
 
 # Test kinds (spec 040-02): every test registered here has exactly one of the labels
@@ -124,6 +129,12 @@ atugcc_compile_fail(scope_exit_throwing
 atugcc_compile_fail(recorder_add_outside
   "PassKey<[^>]*>::PassKey': cannot access private member|calling a private constructor of class 'atugcc::core::PassKey"
   atugcc_engine)
+atugcc_compile_fail(param_pointer
+  "no overloaded function could convert all the argument types|cannot convert argument 1 from 'int \*'|no matching constructor for initialization of 'const atugcc::backend::Param'"
+  atugcc_backend)
+atugcc_compile_fail(script_answer_outside
+  "PassKey<[^>]*>::PassKey': cannot access private member|calling a private constructor of class 'atugcc::core::PassKey"
+  atugcc_backend)
 
 # Scenario tests (spec 040-02): a separate program so scenarios share no process-wide state with
 # the unit tests (configureLogBuffers, ATUGCC_TRACE_OUT, the crash dump target are set once per
@@ -136,8 +147,9 @@ add_executable(atugcc_scenarios
   ../tests/scenario/scenario_traced_observer.cpp
   ../tests/scenario/scenario_logged_error_flow.cpp
   ../tests/scenario/scenario_diagram_replay.cpp
+  ../tests/scenario/scenario_database_scripted.cpp
 )
-target_link_libraries(atugcc_scenarios PRIVATE atugcc_headers atugcc_core gtest gtest_main)
+target_link_libraries(atugcc_scenarios PRIVATE atugcc_headers atugcc_core atugcc_backend gtest gtest_main)
 target_include_directories(atugcc_scenarios PRIVATE ${atugcc_SOURCE_DIR}/tools/diagram_replay)
 target_compile_definitions(atugcc_scenarios PRIVATE ATUGCC_SCENARIO_WORK_ROOT="${ATUGCC_SCENARIO_WORK_ROOT}")
 if(ATUGCC_SANITIZERS)

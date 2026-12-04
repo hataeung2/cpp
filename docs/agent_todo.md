@@ -68,9 +68,8 @@ ID는 다시 쓰지 않는다.
 ## Phase 2.4: 아키텍처 패턴 (Architectural Patterns) (0/1 DONE)
 - !BACKLOG | 024-01 | DI (Dependency Injection) — concept 기반 컨테이너 의존성 주입 연결 트리 구조 시각화 — 있음: `injection.hpp`(legacy, 샘플 동작 확인 2026-10-29). 남은 일: `atugcc::pattern` 이전, Tracer 연결, 테스트, 레슨 (KI-023)
 
-## Phase 3: Pluggable Backend 레이어 (atugcc::backend) (1/3 DONE)
-- !BACKLOG | 030-01 | Backend 인터페이스 설계 (concept 또는 순수 인터페이스, `include/atugcc/backend/`, 구현 `src/backends/`)
-- !BACKLOG | 030-02 | PostgreSQL (pqxx) Backend 구현 — KI-064, KI-065
+## Phase 3: Pluggable Backend 레이어 (atugcc::backend) (2/3 DONE)
+- !BACKLOG | 030-02 | PostgreSQL (pqxx) Backend 구현 — KI-064, KI-065; 스레드·conformance 테스트를 Postgres 연결로 `linux-x64-tsan`에서도 돌린다(030-01의 facade lock은 scripted backend로는 보이지 않음, 030-01 testrecord)
 
 ## Phase 4: 범용 라이브러리 (`libs/`, [후보 목록](/docs/lib_candidates.md)) / 시나리오 테스트 (3/3 DONE)
 

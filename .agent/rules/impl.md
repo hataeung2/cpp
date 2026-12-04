@@ -68,7 +68,7 @@ Expectation: this stops mistakes, not malice. Code in the same process can still
 * **Naming**: the word *adapter* is reserved for the GoF Adapter pattern (task 022-02). Do not name a backend layer, namespace or directory "adapter" (user decision 2026-10-29).
 
 ### 5a. Engine backends (spec [060-01](/docs/specs/060_01_engine_backends.md), [060-01-01](/docs/specs/060_01_01_system_contracts.md))
-Every engine system (060-02 onwards) follows these rules. `atugcc::backend` (030-01) follows the same section; which engine-specific rules (6 headless, 11 handles, 12 app and phases) apply there, 030-01 decides in its spec.
+Every engine system (060-02 onwards) follows these rules. `atugcc::backend` follows the subset in §5b.
 The engine knows no Tracer. Its flow is recorded in one place, a `Recorder` ([recording.hpp](/include/atugcc/engine/recording.hpp)); the Tracer (`atugcc::pattern::viz`, outside the layers) is an optional view that outside code attaches to the recorder's listener. The log carries failure diagnostics only, never the flow.
 1. **Layers**: `core` ← `libs` ← `engine` (`atugcc_engine`). The engine uses core and libs, never the other way.
 2. **Facade**: one public class per system (`Window`, `Renderer`, `Input` …) in `include/atugcc/engine/<system>.hpp`; move-only; `static Expected<Facade> create(const <System>Config&)` with `Expected` from [`error.hpp`](/include/atugcc/engine/error.hpp). The facade holds its backend through PIMPL (`std::unique_ptr<Impl>`). A new public name goes into [`engine.cppm`](/modules/atugcc/engine.cppm) in the same change.
@@ -89,6 +89,14 @@ The engine knows no Tracer. Its flow is recorded in one place, a `Recorder` ([re
 17. **Conformance test**: per system one contract test, `tests/engine/<system>_conformance.cpp`, a value-parameterized GoogleTest (`TEST_P`, `INSTANTIATE_TEST_SUITE_P`) over every backend in `availableBackends()`. A real backend that cannot start where there is no display calls `GTEST_SKIP()` with the reason; headless always runs.
 18. **Error values**: a value joins `EngineError` only when a caller acts differently on it. The details (which field, the backend's message) go to the log (rule 15).
 19. **Module test**: every public name in an engine header (except members that take a `core::PassKey` and `detail` names, which user code cannot use by design) is used at least once in [`test_engine_module.cpp`](/tests/modules/test_engine_module.cpp), which only does `import atugcc.engine;`, so a name missing from `engine.cppm` fails to compile.
+
+### 5b. Backend layer `atugcc::backend` (spec [030-01](/docs/specs/030_01_backend_database.md))
+Systems outside the engine that wrap an external service (first: `Database`). The §5a rules apply with these differences:
+- **Layers**: `core` ← `libs` ← `backend` (`atugcc_backend`). `backend` and `engine` never use each other; the backend has its own `BackendError` and `Expected` (`include/atugcc/backend/error.hpp`).
+- **Applied from §5a**: 2 facade (`include/atugcc/backend/<system>.hpp`), 3 interface (`src/backend/<system>_connection.hpp`, namespace `detail`), 4 implementation (`src/backend/backends/<name>_<system>.cpp`), 5 choosing, 9 dependencies (option `ATUGCC_BACKEND_<SYSTEM>_BACKENDS`), 10 naming, 13 config structs (no `recorder`: the scripted backend takes `script` instead), 14 interface size, 15 log, 16 dependencies between systems (when a backend system needs another), 17 conformance test (`tests/backend/<system>_conformance.cpp`), 18 error values, 19 module test (`import atugcc.backend;`, [test_backend_module.cpp](/tests/modules/test_backend_module.cpp)).
+- **Rule 6 becomes `scripted`**: every system has a backend that is always built, has no external dependency and is deterministic: the caller scripts the answers in a `DatabaseScript`, which also records every statement the backend sent (`received()`, `toString`). Answering takes `core::PassKey<detail::BackendAccess>` (`src/backend/backend_access.hpp`). Tests, CI and lessons run on it.
+- **Not applied**: 7 boundary granularity (one statement is one boundary call), 8 main thread (a facade is safe from several threads: a mutex serialises calls), 11 handles, 12 app and phases.
+- **Secrets**: a connection string or a parameter value is never logged (it may hold a password).
 
 ## 6. C++ Standard Version Documentation
 * When introducing a C++20/23 feature that replaces a pre-C++20 pattern:
