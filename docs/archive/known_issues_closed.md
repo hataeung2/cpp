@@ -36,6 +36,7 @@ Closed known issues. `py -3 .agent/scripts/archive_docs.py` moves a KI here when
 | KI-053 | CLOSED | lesson `device_state_machine` (120 ms wait, README exercise 1) | 070-20 | 070-25 |
 | KI-064 | CLOSED | sample/sql_postgre.hpp (connection string in code) | 030-03 | 030-02 |
 | KI-065 | CLOSED | CMakeLists.txt / Windows link with libpqxx (LNK2005) | 030-03 | 030-02 |
+| KI-068 | CLOSED | .agent/scripts/subagent_run.py (`argon` alias: model gone from agy) | 030-01 | closed 2026-12-04: aliases renamed to `<family>-<light\|heavy>`, `gemini-heavy` = `gemini-4-neon-medium` (user decision) |
 
 ## KI-002 — Stale links in legacy specs
 Specs 03, 04 and 05 link `/include/atugcc/core/ring_buffer.h`, the header's name at the time; it is now `ring_buffer.hpp`. Legacy specs are records of their round and are not edited (spec.md §5). The docs lint reports these as information, not errors.
@@ -200,3 +201,7 @@ The `postgres` demo opens `pqxx::connection` with a literal string that holds th
 vcpkg builds libpqxx for `x64-windows` as a DLL. `pqxx::zview` and `pqxx::prepped` are `PQXX_LIBEXPORT` classes derived from `std::string_view`, so MSVC exports the base's members from `pqxx.dll`. `atugcc_sample` also links `atugcc_core`, whose objects (first `memory_dump.cpp.obj`) define the same `std::basic_string_view<char>` members: LNK2005, LNK1169. Configure works, every other target builds; Linux (shared `.so`) links and runs.
 **Next**: 030-02 (user decision 2026-12-04). Candidates: libpqxx and libpq static on Windows through an overlay triplet only when PQXX is on, or pqxx inside the backend's own library whose interface carries no pqxx or `std` types (both together are possible). Not `/FORCE:MULTIPLE`.
 **Closed** (030-02): with the `postgres` database backend selected, the overlay triplet `cmake/triplets/x64-windows.cmake` links libpqxx and libpq statically; `atugcc_sample` links on Windows. The triplet makes vcpkg build every port from source once, which needed the `vcpkg-boost` fix for CMake 4.3+ (vcpkg baseline raised to `0455f51aaf`).
+
+## KI-068 — `argon` alias in `subagent_run.py` names a model agy no longer offers
+`gemini-4-argon-high` is not in agy's model list (found 2026-12-04 with `flash`, which was moved to `gemini-4-hydrogen-medium`). The implementer chain step 3 and the reviewer chain step 2 (delegation.md §6) fail with "model is not recognized" until it is changed.
+**Resolution** (2026-12-04, user decision): aliases name family and weight instead of model codenames, so a model update changes only the id: `gemini-light` (was `flash`), `gemini-heavy` (was `argon`, now `gemini-4-neon-medium`), `claude-light` (`sonnet`), `claude-heavy` (`opus`, now `claude-opus-5-5-medium`), `gpt-light` (`terra`), `gpt-heavy` (`luna`). Runner, tests, delegation.md and the task workflow updated.
