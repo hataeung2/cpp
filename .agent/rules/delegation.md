@@ -19,9 +19,9 @@ What differs per lead tool is this table only. To use these rules in another pro
 
 | Lead tool | Lead family | Call sub-agents | Sub-agent line and project rules | Fresh reviewer | Other-family reviewer |
 |---|---|---|---|---|---|
-| Claude Code | Claude | `subagent_run.py` (agy, codex); Agent tool (`Explore`, `cpp-reviewer`) | the runner adds both (`--kind`); `CLAUDE.md` stops Agent-tool sub-agents, `cpp-reviewer` gets the rules with `--print-rules review` | `cpp-reviewer` (Agent tool) | codex `luna`, then agy `argon` |
-| Codex | GPT | `subagent_run.py` (agy, codex) | the runner adds both (`--kind`); `AGENTS.md` | codex `luna --read-only` | agy `argon` |
-| Antigravity | Gemini | `subagent_run.py` (agy, codex) | the runner adds both (`--kind`); `.agent/rules/boot.md` | agy `sonnet --read-only` | codex `luna` |
+| Claude Code | Claude | `subagent_run.py` (agy, codex); Agent tool (`Explore`, `cpp-reviewer`) | the runner adds both (`--kind`); `CLAUDE.md` stops Agent-tool sub-agents, `cpp-reviewer` gets the rules with `--print-rules review` | `cpp-reviewer` (Agent tool) | codex `gpt-heavy`, then agy `gemini-heavy` |
+| Codex | GPT | `subagent_run.py` (agy, codex) | the runner adds both (`--kind`); `AGENTS.md` | codex `gpt-heavy --read-only` | agy `gemini-heavy` |
+| Antigravity | Gemini | `subagent_run.py` (agy, codex) | the runner adds both (`--kind`); `.agent/rules/boot.md` | agy `claude-light --read-only` | codex `gpt-heavy` |
 
 The Codex and Antigravity rows are a design (090-12): check them the first time that tool leads a task.
 
@@ -29,19 +29,19 @@ The Codex and Antigravity rows are a design (090-12): check them the first time 
 
 | Unit | Author | First-pass reviewer | Final check |
 |---|---|---|---|
-| **Ordinary** code, test or tool | agy `flash`, ordinary chain §6.1 | fresh reviewer (§0) | lead's per-unit check |
-| **Ordinary** doc (spec, KI, walkthrough, testrecord, lesson text) | lead | fresh reviewer or agy `flash` | lead's per-unit check |
+| **Ordinary** code, test or tool | agy `gemini-light`, ordinary chain §6.1 | fresh reviewer (§0) | lead's per-unit check |
+| **Ordinary** doc (spec, KI, walkthrough, testrecord, lesson text) | lead | fresh reviewer or agy `gemini-light` | lead's per-unit check |
 | **Risky** (§3) | agy, implementer chain §6.1 | reviewer chain §6.2 (different model family from the author) | lead's per-unit check |
 
 - Mark each unit `Risky: yes/no` in the plan's unit table **before** the first call.
-- **Ordinary code goes to agy** (user decision 2026-10-30): it saves the lead's quota and context, and the fresh reviewer is then cross-family to the author: §0 picks every fresh reviewer from a family other than agy `flash`'s (Gemini). Docs stay with the lead because they need the whole task's context and the docs gate rules.
+- **Ordinary code goes to agy** (user decision 2026-10-30): it saves the lead's quota and context, and the fresh reviewer is then cross-family to the author: §0 picks every fresh reviewer from a family other than agy `gemini-light`'s (Gemini). Docs stay with the lead because they need the whole task's context and the docs gate rules.
 - **Small change**: the lead writes an ordinary unit itself when it is about one function, or when the prompt would be longer than the code (an agy call costs about 45k input tokens, §2). Author in the unit table: `lead (small)`.
 - A risky unit the lead had to write itself (`lead (fallback)`) is reviewed by the other-family reviewer (§0).
 - No runner sub-agent available: the lead writes and its fresh reviewer reviews when the lead tool runs it itself (§0, column Call sub-agents); otherwise only the lead's machine checks remain. Record "no cross-family review" in `testrecord.md` and tell the user.
 - **Mechanical change fixed by the approved spec** (a rename map, a constant, a moved block): the lead may apply it with a deterministic script that has its own tests, instead of an agy call. Author in the unit table: `lead (scripted)`. A risky one still gets the first-pass review from a different family (§6.2) on the resulting diff, plus every machine check (§3 of test.md). First used in 090-02 (41 renames across 12 files: one script run instead of many file-limited agy calls).
 
 ## 2. Investigation (reading)
-- Understanding the cause or structure needs **3 or more files**, or a whole module: ask a read-only sub-agent first (an in-tool one from §0, such as Claude Code's `Explore`, or agy `flash --read-only`). The lead fills in only what the answer leaves out.
+- Understanding the cause or structure needs **3 or more files**, or a whole module: ask a read-only sub-agent first (an in-tool one from §0, such as Claude Code's `Explore`, or agy `gemini-light --read-only`). The lead fills in only what the answer leaves out.
 - **Do not delegate one- or two-function lookups.** An agy call costs about 45k input tokens even for a one-line question (measured 2026-10-28: 46,807 input tokens to count three functions in one header).
 - Separate facts from judgment: sub-agents return facts (quotes, call sites, condition lists); the lead draws the conclusion.
 
@@ -86,20 +86,20 @@ A unit is risky if it touches any of:
 ## 6. Model chains
 ### 6.1 Implementer
 Risky units:
-1. `flash`.
-2. `flash` again with `--resume`, carrying the rejection reason or review findings.
-3. `argon` in a new conversation.
+1. `gemini-light`.
+2. `gemini-light` again with `--resume`, carrying the rejection reason or review findings.
+3. `gemini-heavy` in a new conversation.
 4. The lead (`lead (fallback)`), noted in the unit table and `walkthrough.md`.
 
-Ordinary code, test and tool units: steps 1, 2 and 4 (no `argon`; the lead finishes a unit cheaper than another model starts it).
+Ordinary code, test and tool units: steps 1, 2 and 4 (no `gemini-heavy`; the lead finishes a unit cheaper than another model starts it).
 
 **Fix rounds take the cheaper path** (user decision 2026-10-30): before step 2, compare the cost. A `--resume` round costs about as much as the first call (010-10: 115k input tokens and 7 minutes for a two-line fix; 190k–450k for test-unit rounds). When the findings are small and fixed by the review itself (a line or a function: an errno saved first, an empty catch, a bounds check, a missing assertion), the lead applies them, risky units included, records `review fixes lead (small)` in the unit table, and the reviewer of that unit checks the lead's diff once (§6.3). Step 2 is for findings that need the author's design work (a new mode, a reworked algorithm, many places in one file).
 
 Exit code 3 (quota or rate limit) moves to the next model at once; other failures retry once with a smaller unit.
 
 ### 6.2 First-pass reviewer
-1. codex `luna` (`--effort high` for concurrency, lifetime and UB units; `medium` otherwise).
-2. agy `argon`.
+1. codex `gpt-heavy` (`--effort high` for concurrency, lifetime and UB units; `medium` otherwise).
+2. agy `gemini-heavy`.
 3. The fresh reviewer (§0).
 
 Skip a step whose model family is the author's.
@@ -116,7 +116,7 @@ State changes in `agent_todo.md`, spec approval handling, unit splitting and per
 ## 8. Fresh reviewer
 A new context, read-only, checks a diff against the spec and the Review checklist below, answers only the question asked. It may share the lead's model family, so it is the reviewer for **ordinary** units and the last fallback for risky ones; risky units go to a different family first (§6.2). Which agent it is: §0.
 - Claude Code: `cpp-reviewer`, defined in [`.claude/agents/cpp-reviewer.md`](/.claude/agents/cpp-reviewer.md), called with the Agent tool and `subagent_type: cpp-reviewer`. It reads the checklist with `subagent_run.py --print-rules review`.
-  Agent definitions load when a Claude Code session starts: a session that creates or edits the file uses agy `flash` instead until it restarts.
+  Agent definitions load when a Claude Code session starts: a session that creates or edits the file uses agy `gemini-light` instead until it restarts.
 
 ### Review checklist
 Every reviewer (`--kind review`, `cpp-reviewer`) checks the change against the spec section and AC ids named in the request, against the Core rules, and against these risks where the change touches them:
@@ -144,7 +144,7 @@ Keep it to the findings. No summary of what the code does.
 
   | Unit | File | Change (what, where, AC) | Check | Risky | Author | Reviewer | Tokens (in / out) | Status |
   |---|---|---|---|---|---|---|---|---|
-  | U1 | `include/atugcc/pattern/visualizer.hpp` | add `setBudget()` to `Tracer` (AC-2) | `grep -c "setBudget"` = 2; build `atugcc_tests`; `--gtest_filter=Tracer*` | yes | agy flash | codex luna: none | 46k / 1k | done |
+  | U1 | `include/atugcc/pattern/visualizer.hpp` | add `setBudget()` to `Tracer` (AC-2) | `grep -c "setBudget"` = 2; build `atugcc_tests`; `--gtest_filter=Tracer*` | yes | agy gemini-light | codex gpt-heavy: none | 46k / 1k | done |
 
 - `testrecord.md` has a **Reviews** section: unit, reviewer, question, findings, resolution.
-- Model aliases appear only here and in `subagent_run.py`.
+- Model aliases appear only here and in `subagent_run.py`. An alias is `<family>-<light|heavy>` (`gemini-light`, `gpt-heavy`): the family is what §0 and §6.2 check, the weight is the cost tier. A model update changes only the model id in `subagent_run.py`, never an alias (user decision 2026-12-04, KI-068).

@@ -53,12 +53,12 @@ class SubagentRunTest(unittest.TestCase):
 
     def test_resolve_spec_aliases(self) -> None:
         spec_table: dict[str, tuple[str, str]] = {
-            "flash": ("agy", "gemini-4-hydrogen-medium"),
-            "argon": ("agy", "gemini-4-argon-high"),
-            "sonnet": ("agy", "claude-sonnet-5-5-medium"),
-            "opus": ("agy", "claude-opus-5-5-high"),
-            "luna": ("codex", "gpt-6-luna"),
-            "terra": ("codex", "gpt-5.6-terra"),
+            "gemini-light": ("agy", "gemini-4-hydrogen-medium"),
+            "gemini-heavy": ("agy", "gemini-4-neon-medium"),
+            "claude-light": ("agy", "claude-sonnet-5-5-medium"),
+            "claude-heavy": ("agy", "claude-opus-5-5-medium"),
+            "gpt-heavy": ("codex", "gpt-6-luna"),
+            "gpt-light": ("codex", "gpt-5.6-terra"),
         }
         for alias, (expected_cli, expected_id) in spec_table.items():
             if expected_cli == "agy":
@@ -80,9 +80,9 @@ class SubagentRunTest(unittest.TestCase):
         with self.assertRaises(subagent_run.InputError):
             subagent_run.resolve("unknown_alias", effort=None, read_only=False)
         with self.assertRaises(subagent_run.InputError):
-            subagent_run.resolve("flash", effort="high", read_only=False)
+            subagent_run.resolve("gemini-light", effort="high", read_only=False)
         with self.assertRaises(subagent_run.InputError):
-            subagent_run.resolve("luna", effort=None, read_only=False)
+            subagent_run.resolve("gpt-heavy", effort=None, read_only=False)
 
     PREAMBLE = (
         "You are a sub-agent started with this task prompt. "
@@ -504,7 +504,7 @@ class SubagentRunTest(unittest.TestCase):
             with contextlib.redirect_stdout(buf):
                 exit_code = subagent_run.run(
                     subagent_run.parse_args(
-                        ["--model", "flash", "--kind", "code", "--prompt-file", str(prompt_file), "--out", str(out_file)]
+                        ["--model", "gemini-light", "--kind", "code", "--prompt-file", str(prompt_file), "--out", str(out_file)]
                     )
                 )
 
@@ -515,7 +515,7 @@ class SubagentRunTest(unittest.TestCase):
                 self.assertIn(key, data)
             self.assertEqual(data["status"], "SUCCESS")
             self.assertEqual(data["response"], "Agy completed successfully")
-            self.assertEqual(data["alias"], "flash")
+            self.assertEqual(data["alias"], "gemini-light")
             self.assertEqual(data["cli"], "agy")
             self.assertEqual(data["model"], "gemini-4-hydrogen-medium")
             self.assertEqual(data["exit_code"], 0)
@@ -545,7 +545,7 @@ class SubagentRunTest(unittest.TestCase):
             with contextlib.redirect_stdout(buf):
                 exit_code = subagent_run.run(
                     subagent_run.parse_args(
-                        ["--model", "flash", "--kind", "code", "--prompt-file", str(prompt_file), "--out", str(out_file)]
+                        ["--model", "gemini-light", "--kind", "code", "--prompt-file", str(prompt_file), "--out", str(out_file)]
                     )
                 )
 
@@ -573,7 +573,7 @@ class SubagentRunTest(unittest.TestCase):
             with contextlib.redirect_stdout(buf):
                 exit_code = subagent_run.run(
                     subagent_run.parse_args(
-                        ["--model", "flash", "--kind", "code", "--prompt-file", str(prompt_file), "--out", str(out_file)]
+                        ["--model", "gemini-light", "--kind", "code", "--prompt-file", str(prompt_file), "--out", str(out_file)]
                     )
                 )
 
@@ -593,7 +593,7 @@ class SubagentRunTest(unittest.TestCase):
             with contextlib.redirect_stdout(buf):
                 exit_code = subagent_run.run(
                     subagent_run.parse_args(
-                        ["--model", "flash", "--kind", "code", "--prompt-file", str(prompt_file), "--out", str(out_file)]
+                        ["--model", "gemini-light", "--kind", "code", "--prompt-file", str(prompt_file), "--out", str(out_file)]
                     )
                 )
 
@@ -615,7 +615,7 @@ class SubagentRunTest(unittest.TestCase):
             with contextlib.redirect_stderr(buf_err):
                 exit_code = subagent_run.run(
                     subagent_run.parse_args(
-                        ["--model", "flash", "--kind", "code", "--prompt-file", str(prompt_file), "--out", str(out_file)]
+                        ["--model", "gemini-light", "--kind", "code", "--prompt-file", str(prompt_file), "--out", str(out_file)]
                     )
                 )
             self.assertEqual(exit_code, 1)
@@ -646,7 +646,7 @@ class SubagentRunTest(unittest.TestCase):
             with contextlib.redirect_stdout(buf):
                 exit_code = subagent_run.run(
                     subagent_run.parse_args(
-                        ["--model", "luna", "--read-only", "--kind", "review", "--prompt-file", str(prompt_file), "--out", str(out_file)]
+                        ["--model", "gpt-heavy", "--read-only", "--kind", "review", "--prompt-file", str(prompt_file), "--out", str(out_file)]
                     )
                 )
 
@@ -686,7 +686,7 @@ class SubagentRunTest(unittest.TestCase):
             with contextlib.redirect_stdout(buf):
                 exit_code = subagent_run.run(
                     subagent_run.parse_args(
-                        ["--model", "flash", "--kind", "code", "--prompt-file", str(prompt_file), "--out", str(out_file)]
+                        ["--model", "gemini-light", "--kind", "code", "--prompt-file", str(prompt_file), "--out", str(out_file)]
                     )
                 )
 
@@ -712,7 +712,7 @@ class SubagentRunTest(unittest.TestCase):
             buf = io.StringIO()
             with contextlib.redirect_stdout(buf):
                 exit_code = subagent_run.run(subagent_run.parse_args(
-                    ["--model", "flash", "--kind", "code", "--prompt-file", str(prompt_file), "--out", str(out_file)]
+                    ["--model", "gemini-light", "--kind", "code", "--prompt-file", str(prompt_file), "--out", str(out_file)]
                 ))
             self.assertEqual(exit_code, subagent_run.EXIT_FAILED)
             self.assertIn("invalid model selection", buf.getvalue())
@@ -726,10 +726,10 @@ class SubagentRunTest(unittest.TestCase):
             prompt_file.write_text("Hello prompt", encoding="utf-8")
             for argv in (
                 ["--model", "nope", "--kind", "code", "--prompt-file", str(prompt_file)],
-                ["--model", "luna", "--kind", "review", "--prompt-file", str(prompt_file)],
-                ["--model", "flash", "--kind", "code", "--effort", "low", "--prompt-file", str(prompt_file)],
-                ["--model", "flash", "--kind", "code", "--prompt-file", str(Path(tmp_dir) / "missing.txt")],
-                ["--model", "flash", "--prompt-file", str(prompt_file)],  # 090-12-01 AC-2: no --kind
+                ["--model", "gpt-heavy", "--kind", "review", "--prompt-file", str(prompt_file)],
+                ["--model", "gemini-light", "--kind", "code", "--effort", "low", "--prompt-file", str(prompt_file)],
+                ["--model", "gemini-light", "--kind", "code", "--prompt-file", str(Path(tmp_dir) / "missing.txt")],
+                ["--model", "gemini-light", "--prompt-file", str(prompt_file)],  # 090-12-01 AC-2: no --kind
                 ["--kind", "code", "--prompt-file", str(prompt_file)],
             ):
                 with self.subTest(argv=argv), contextlib.redirect_stderr(io.StringIO()):

@@ -24,13 +24,14 @@ from pathlib import Path
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
 
+# Alias = <family>-<light|heavy>; a model update changes only the model id (delegation.md §8, KI-068).
 ALIASES: dict[str, tuple[str, str]] = {
-    "flash": ("agy", "gemini-4-hydrogen-medium"),
-    "argon": ("agy", "gemini-4-argon-high"),
-    "sonnet": ("agy", "claude-sonnet-5-5-medium"),
-    "opus": ("agy", "claude-opus-5-5-high"),
-    "luna": ("codex", "gpt-6-luna"),
-    "terra": ("codex", "gpt-5.6-terra"),
+    "gemini-light": ("agy", "gemini-4-hydrogen-medium"),
+    "gemini-heavy": ("agy", "gemini-4-neon-medium"),
+    "claude-light": ("agy", "claude-sonnet-5-5-medium"),
+    "claude-heavy": ("agy", "claude-opus-5-5-medium"),
+    "gpt-heavy": ("codex", "gpt-6-luna"),
+    "gpt-light": ("codex", "gpt-5.6-terra"),
 }
 
 EFFORTS = ("low", "medium", "high", "xhigh")
