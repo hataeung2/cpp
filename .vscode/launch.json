@@ -9,7 +9,7 @@
       "type": "cppvsdbg",
       "request": "launch",
       "program": "${workspaceFolder}/out/build/windows-x64-debug/bin/atugcc_sample.exe",
-      "args": ["iterator"],
+      "args": ["all"],
       "stopAtEntry": false,
       "cwd": "${workspaceFolder}/out/build/windows-x64-debug/bin",
       "environment": [],
@@ -39,6 +39,32 @@
       "environment": [],
       "console": "externalTerminal",
       "externalConsole": true
+    },
+    {
+      "name": "(Windows) atugcc_sample postgres [debug]",
+      "type": "cppvsdbg",
+      "request": "launch",
+      "program": "${workspaceFolder}/out/build/windows-x64-debug-postgres/bin/atugcc_sample.exe",
+      "args": ["postgres"],
+      "stopAtEntry": false,
+      "cwd": "${workspaceFolder}/out/build/windows-x64-debug-postgres/bin",
+      "environment": [
+        { "name": "ATUGCC_DB_CONNECTION", "value": "host=127.0.0.1 port=5432 dbname=atug user=aadm" }
+      ],
+      "console": "externalTerminal"
+    },
+    {
+      "name": "(Windows) atugcc_tests postgres [debug]",
+      "type": "cppvsdbg",
+      "request": "launch",
+      "program": "${workspaceFolder}/out/build/windows-x64-debug-postgres/bin/atugcc_tests.exe",
+      "args": ["--gtest_filter=*DatabaseConformance*:PostgresDatabase.*:Database.*"],
+      "stopAtEntry": false,
+      "cwd": "${workspaceFolder}/out/build/windows-x64-debug-postgres/bin",
+      "environment": [
+        { "name": "ATUGCC_TEST_PG_CONNECTION", "value": "host=127.0.0.1 port=5432 dbname=atug user=aadm" }
+      ],
+      "console": "externalTerminal"
     },
     {
       "name": "(Linux) atugcc_sample [debug]",
