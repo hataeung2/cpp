@@ -10,6 +10,7 @@
 #include "atugcc/backend/database.hpp"
 #include "atugcc/backend/database_script.hpp"
 #include "atugcc/backend/error.hpp"
+#include "pg_test_connection.hpp"
 
 namespace {
 
@@ -77,8 +78,25 @@ protected:
                 db_.emplace(std::move(*created));
                 return;
             }
-            case DatabaseBackend::Postgres:
-                GTEST_SKIP() << "Postgres conformance needs a server (030-02)";
+            case DatabaseBackend::Postgres: {
+                // Opt-in real server (spec 030-02 Assumption 7): libpq conninfo or URI.
+                const auto connection =
+                    atugcc::backend::test::testPgConnection();
+                if (!connection) {
+                    GTEST_SKIP() << "set ATUGCC_TEST_PG_CONNECTION to run the Postgres conformance tests";
+                }
+                DatabaseConfig config;
+                config.backend = DatabaseBackend::Postgres;
+                config.connection = *connection;
+                auto created = Database::create(config);
+                ASSERT_TRUE(created.has_value()) << toString(created.error());
+                db_.emplace(std::move(*created));
+                // A session table: the server drops it when the connection closes (spec 030-02
+                // History), so the tests leave nothing in the user's database.
+                const auto table = db_->execute("CREATE TEMP TABLE atugcc_conformance (value int)");
+                ASSERT_TRUE(table.has_value()) << toString(table.error());
+                return;
+            }
         }
         FAIL() << "Unhandled DatabaseBackend value";
     }

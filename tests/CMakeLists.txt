@@ -19,6 +19,7 @@ set(TEST_SOURCES
   ../tests/backend/test_backend_error.cpp
   ../tests/backend/test_database.cpp
   ../tests/backend/database_conformance.cpp
+  ../tests/backend/test_postgres_database.cpp
   ../tests/engine/test_engine_error.cpp
   ../tests/engine/test_engine_headers.cpp
   ../tests/engine/test_recording.cpp

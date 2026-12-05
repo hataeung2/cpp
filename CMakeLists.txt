@@ -6,11 +6,15 @@ cmake_minimum_required(VERSION 4.0)
 # toolchain, vcpkg installs the manifest (vcpkg.json) on configure; without one,
 # find_package() uses system packages.
 # Machine paths stay out of CMakePresets.json (docs/agent_start_prompt.md, rule 1).
-# PostgreSQL (libpqxx) is optional. The vcpkg manifest feature must be chosen before
-# project(), so the option is declared here.
-option(ATUGCC_ENABLE_PQXX "Enable PostgreSQL support" OFF)
-if(ATUGCC_ENABLE_PQXX)
+# Database backends to build (spec 030-01, 030-02): "scripted" is always built; "postgres" adds
+# the PostgreSQL backend (libpqxx). Declared before project() because it selects the vcpkg
+# manifest feature "pqxx" and the overlay triplet that links libpqxx and libpq statically on
+# Windows (cmake/triplets/, KI-065). src/backend/CMakeLists.txt checks the values.
+set(ATUGCC_BACKEND_DATABASE_BACKENDS "scripted" CACHE STRING
+  "Database backends to build: scripted (always) and optionally postgres")
+if("postgres" IN_LIST ATUGCC_BACKEND_DATABASE_BACKENDS)
   list(APPEND VCPKG_MANIFEST_FEATURES pqxx)
+  list(APPEND VCPKG_OVERLAY_TRIPLETS "${CMAKE_CURRENT_SOURCE_DIR}/cmake/triplets")
 endif()
 
 if(NOT DEFINED CMAKE_TOOLCHAIN_FILE)
@@ -134,26 +138,6 @@ add_subdirectory(src/engine)
 # Backend layer (spec 030-01): target atugcc_backend in src/backend/CMakeLists.txt
 add_subdirectory(src/backend)
 
-# Dependencies: PQXX (optional, spec 030-03). libpqxx with its libpq comes from the
-# vcpkg manifest feature "pqxx" (selected above) or, without vcpkg, from system
-# packages: its CMake config, else pkg-config (Ubuntu: libpqxx-dev pkg-config).
-if (ATUGCC_ENABLE_PQXX)
-  find_package(libpqxx CONFIG QUIET)
-  if (NOT TARGET libpqxx::pqxx)
-    find_package(PkgConfig QUIET)
-    if (PkgConfig_FOUND)
-      pkg_check_modules(libpqxx QUIET IMPORTED_TARGET libpqxx)
-    endif()
-    if (NOT TARGET PkgConfig::libpqxx)
-      message(FATAL_ERROR
-        "ATUGCC_ENABLE_PQXX=ON but libpqxx was not found. Use vcpkg (VCPKG_ROOT or "
-        "ATUGCC_VCPKG_ROOT; the manifest feature 'pqxx' installs it) or install the "
-        "system packages (Ubuntu: libpqxx-dev pkg-config).")
-    endif()
-    add_library(libpqxx::pqxx ALIAS PkgConfig::libpqxx)
-  endif()
-endif()
-
 # Libraries
 add_subdirectory(libs)
 
@@ -177,17 +161,13 @@ if (ATUGCC_BUILD_SAMPLES)
   )
   add_subdirectory(sample/libs)
   add_executable(atugcc_sample ${SAMPLE_SOURCES})
-  target_link_libraries(atugcc_sample PRIVATE atugcc_core shape sound)
+  target_link_libraries(atugcc_sample PRIVATE atugcc_core atugcc_backend shape sound)
 
   # Pattern visualizer example
   add_executable(atugcc_pattern_example src/pattern/example_visualizer.cpp)
   target_link_libraries(atugcc_pattern_example PRIVATE atugcc_core)
   if(UNIX)
     add_debug_symbol_split(atugcc_pattern_example)
-  endif()
-  if (ATUGCC_ENABLE_PQXX)
-    target_link_libraries(atugcc_sample PRIVATE libpqxx::pqxx)
-    target_compile_definitions(atugcc_sample PRIVATE ATUGCC_ENABLE_PQXX)
   endif()
   if(UNIX)
     add_debug_symbol_split(atugcc_sample)

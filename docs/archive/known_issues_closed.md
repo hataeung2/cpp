@@ -34,6 +34,8 @@ Closed known issues. `py -3 .agent/scripts/archive_docs.py` moves a KI here when
 | KI-051 | CLOSED | web/frontend theme.css (Exercises panel always visible) | 070-07 | fixed: `ol.exercises` selector + `test/panelCss.test.ts` |
 | KI-052 | CLOSED | web frontend tests (`npm --prefix web/frontend test` from the repo root) | 070-16-01 | 070-25 |
 | KI-053 | CLOSED | lesson `device_state_machine` (120 ms wait, README exercise 1) | 070-20 | 070-25 |
+| KI-064 | CLOSED | sample/sql_postgre.hpp (connection string in code) | 030-03 | 030-02 |
+| KI-065 | CLOSED | CMakeLists.txt / Windows link with libpqxx (LNK2005) | 030-03 | 030-02 |
 
 ## KI-002 — Stale links in legacy specs
 Specs 03, 04 and 05 link `/include/atugcc/core/ring_buffer.h`, the header's name at the time; it is now `ring_buffer.hpp`. Legacy specs are records of their round and are not edited (spec.md §5). The docs lint reports these as information, not errors.
@@ -188,3 +190,13 @@ The command documented in `web/README.md` (Verification table) and in the spec v
 The worker ticks every 25 ms and `main` stops it after `sleep_for(std::chrono::milliseconds(120))`. Timer precision (about 15.6 ms on Windows) lets only 3–5 ticks run, so README exercise 1 ("after RUN, for example at `tick == 4`, transition to `AbortState` or `EmergencyState`") may show no new transition. Found while solving the exercise for 070-20 (both compilers): with the wait raised to 250 ms the trace and the diagram show `RUN -> EMERGENCY` and the log line says `final state: EMERGENCY`. The 070-20 exercise text tells the reader to raise the wait.
 **Next**: the lesson's own task (070-04 / 021–024 rewrite of this lesson): wait for the last tick (a count or a `stop_token` signal) instead of a fixed time, or raise the wait, and say so in the README exercise.
 **Closed (070-25)**: `main` waits on a `std::latch` that the worker counts down after tick `kTicks` (6) instead of `sleep_for(120 ms)`; 20 runs in a row reached all ticks, and the README exercise no longer asks to raise a wait.
+
+## KI-064 — Connection string with a password in `sample/sql_postgre.hpp`
+The `postgres` demo opens `pqxx::connection` with a literal string that holds the database name, user and password. The Core rule says no connection strings in code. 030-03 only changed how libpqxx is found (spec 030-03 Assumption 7).
+**Next**: 030-02 (pqxx backend) reads the connection from configuration (environment variable or a git-ignored file) and the demo uses it.
+**Closed** (030-02): `sample/sql_postgre.hpp` is deleted; the `postgres` demo in `main.cpp` uses `atugcc::backend::Database` and reads the connection from `ATUGCC_DB_CONNECTION` (password in `PGPASSWORD` or `~/.pgpass`); the tests read `ATUGCC_TEST_PG_CONNECTION`.
+
+## KI-065 — Windows: a target that links the libpqxx DLL fails with LNK2005
+vcpkg builds libpqxx for `x64-windows` as a DLL. `pqxx::zview` and `pqxx::prepped` are `PQXX_LIBEXPORT` classes derived from `std::string_view`, so MSVC exports the base's members from `pqxx.dll`. `atugcc_sample` also links `atugcc_core`, whose objects (first `memory_dump.cpp.obj`) define the same `std::basic_string_view<char>` members: LNK2005, LNK1169. Configure works, every other target builds; Linux (shared `.so`) links and runs.
+**Next**: 030-02 (user decision 2026-12-04). Candidates: libpqxx and libpq static on Windows through an overlay triplet only when PQXX is on, or pqxx inside the backend's own library whose interface carries no pqxx or `std` types (both together are possible). Not `/FORCE:MULTIPLE`.
+**Closed** (030-02): with the `postgres` database backend selected, the overlay triplet `cmake/triplets/x64-windows.cmake` links libpqxx and libpq statically; `atugcc_sample` links on Windows. The triplet makes vcpkg build every port from source once, which needed the `vcpkg-boost` fix for CMake 4.3+ (vcpkg baseline raised to `0455f51aaf`).

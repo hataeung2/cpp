@@ -34,6 +34,7 @@ DONE tasks. `py -3 .agent/scripts/archive_docs.py` moves a task here from docs/a
 
 ## Phase 3: Pluggable Backend 레이어 (atugcc::backend)
 - !DONE | 030-01 | [atugcc::backend 구조와 첫 시스템 Database — facade, backend 인터페이스, scripted backend](/docs/specs/030_01_backend_database.md) — `atugcc_backend`, `Database`, scripted backend, impl.md §5b; KI-066, KI-067, KI-068 (branch: `feature/030-01-backend-database`)
+- !DONE | 030-02 | [PostgreSQL backend (libpqxx) behind Database — Windows 링크, 연결 문자열을 코드 밖으로](/docs/specs/030_02_postgres_backend.md) — KI-064, KI-065 닫음; static libpqxx(Windows), `ATUGCC_DB_CONNECTION`, vcpkg baseline 상향 (branch: `feature/030-02-postgres-backend`)
 - !DONE | 030-03 | [libpqxx를 vcpkg·시스템 패키지에서 — PQXX ON일 때 Windows configure](/docs/specs/030_03_pqxx_vcpkg.md) — KI-009 닫음; Windows 링크는 KI-065(030-02) (branch: `feature/030-03-pqxx-vcpkg`)
 
 ## Phase 4: 범용 라이브러리 (`libs/`, [후보 목록](/docs/lib_candidates.md)) / 시나리오 테스트

@@ -1,16 +1,21 @@
+#include <algorithm>
 #include <atomic>
 #include <charconv>
 #include <chrono>
+#include <cstdlib>
 #include <exception>
 #include <filesystem>
 #include <format>
 #include <iostream>
+#include <memory>
+#include <optional>
 #include <span>
 #include <string>
 #include <string_view>
 #include <thread>
 #include <vector>
 
+#include "atugcc/backend/database.hpp"
 #include "atugcc/core/alog.h"
 #include "atugcc/core/error.hpp"
 #include "atugcc/core/memory_dump.hpp"
@@ -25,10 +30,6 @@
 #include "sample/double_dispatch.hpp"
 #include "sample/libs/shape.h"
 #include "sample/libs/sound.h"
-
-#ifdef ATUGCC_ENABLE_PQXX
-#include "sample/sql_postgre.hpp"
-#endif
 
 namespace {
 
@@ -218,17 +219,72 @@ int demoLibs(Args) {
   return 0;
 }
 
-#ifdef ATUGCC_ENABLE_PQXX
+// Value of an environment variable; std::nullopt when unset or empty.
+std::optional<std::string> environmentValue(const char* name) {
+#ifdef _WIN32
+  // MACRO: MSVC deprecates std::getenv (C4996, an error under /WX); _dupenv_s is its replacement.
+  char* raw = nullptr;
+  std::size_t length = 0;
+  if (_dupenv_s(&raw, &length, name) != 0 || raw == nullptr) {
+    return std::nullopt;
+  }
+  const std::unique_ptr<char, decltype(&std::free)> buffer(raw, &std::free);
+  std::string value(buffer.get());
+#else
+  const char* raw = std::getenv(name);
+  if (raw == nullptr) {
+    return std::nullopt;
+  }
+  std::string value(raw);
+#endif
+  if (value.empty()) {
+    return std::nullopt;
+  }
+  return value;
+}
+
+// PostgreSQL through atugcc::backend::Database (spec 030-02). The connection comes from the
+// environment (ATUGCC_DB_CONNECTION, libpq conninfo or URI), never from the code (KI-064).
 int demoPostgres(Args) {
-  try {
-    postgreConnectionTest();
-  } catch (const std::exception& e) {
-    std::cerr << e.what() << std::endl;
+  namespace backend = atugcc::backend;
+  constexpr const char* kConnectionEnv = "ATUGCC_DB_CONNECTION";
+
+  const auto available = backend::Database::availableBackends();
+  if (std::ranges::find(available, backend::DatabaseBackend::Postgres) == available.end()) {
+    std::cerr << "postgres: this build has no PostgreSQL backend; configure with "
+                 "ATUGCC_BACKEND_DATABASE_BACKENDS=scripted;postgres (preset *-postgres)\n";
     return 1;
+  }
+  const auto connection = environmentValue(kConnectionEnv);
+  if (!connection) {
+    std::cerr << "postgres: set " << kConnectionEnv
+              << ", e.g. \"host=127.0.0.1 port=5432 dbname=atug user=aadm\"; "
+                 "put the password in PGPASSWORD or ~/.pgpass, not in the code\n";
+    return 1;
+  }
+
+  auto database = backend::Database::create({.backend = backend::DatabaseBackend::Postgres,
+                                             .connection = *connection});
+  if (!database) {
+    std::cerr << "postgres: connect failed: " << backend::toString(database.error()) << "\n";
+    return 1;
+  }
+  const auto result = database->query("SELECT user_id, user_name FROM userinfo ORDER BY user_id");
+  if (!result) {
+    std::cerr << "postgres: query failed: " << backend::toString(result.error()) << "\n";
+    return 1;
+  }
+  for (const auto& row : result->rows) {
+    const auto id = row.get<int>(0);
+    const auto name = row.get<std::string>(1);
+    if (!id || !name) {
+      std::cerr << "postgres: unexpected row\n";
+      return 1;
+    }
+    std::cout << "User ID: " << *id << ", User Name: " << *name << "\n";
   }
   return 0;
 }
-#endif
 
 struct Demo {
   std::string_view name;
@@ -248,9 +304,7 @@ constexpr Demo kDemos[] = {
   {"cond-var", "Condition variable usage sample for thread synchronization", demoCondVar, true},
   {"double-dispatch", "Double dispatch communication between subsystem templates", demoDoubleDispatch, true},
   {"libs", "Static shape library and shared sound library sample", demoLibs, true},
-#ifdef ATUGCC_ENABLE_PQXX
-  {"postgres", "PostgreSQL connection and query test with libpqxx", demoPostgres, false},
-#endif
+  {"postgres", "PostgreSQL query through atugcc::backend::Database (needs ATUGCC_DB_CONNECTION)", demoPostgres, false},
 };
 
 void printDemoTable(std::ostream& os) {

@@ -77,9 +77,22 @@ Expected<Database> Database::create(const DatabaseConfig& config) {
             }
             connection = detail::makeScriptedConnection(*config.script);
             break;
-        case DatabaseBackend::Postgres:
+        case DatabaseBackend::Postgres: {
+// MACRO: ATUGCC_BACKEND_POSTGRES is set by src/backend/CMakeLists.txt only when the postgres
+// backend is built (spec 030-02 D4); this switch and availableBackends() are its only users here.
+#if defined(ATUGCC_BACKEND_POSTGRES)
+            auto made = detail::makePostgresConnection(config.connection, config.logger);
+            if (!made) {
+                logCreateFailure(config.logger, config.backend, made.error());
+                return std::unexpected(made.error());
+            }
+            connection = std::move(*made);
+            break;
+#else
             logCreateFailure(config.logger, config.backend, BackendError::BackendNotBuilt);
             return std::unexpected(BackendError::BackendNotBuilt);
+#endif
+        }
         default:
             logCreateFailure(config.logger, config.backend, BackendError::InvalidConfig);
             return std::unexpected(BackendError::InvalidConfig);
@@ -92,7 +105,11 @@ Expected<Database> Database::create(const DatabaseConfig& config) {
 }
 
 std::vector<DatabaseBackend> Database::availableBackends() {
+#if defined(ATUGCC_BACKEND_POSTGRES)
+    return {DatabaseBackend::Scripted, DatabaseBackend::Postgres};
+#else
     return {DatabaseBackend::Scripted};
+#endif
 }
 
 Expected<QueryResult> Database::query(std::string_view sql, std::initializer_list<Param> params) {

@@ -11,6 +11,10 @@
 #include "atugcc/backend/database.hpp"
 #include "atugcc/backend/error.hpp"
 
+namespace atugcc::core {
+class Logger;
+} // namespace atugcc::core
+
 namespace atugcc::backend::detail {
 
 // Pure abstract connection interface implemented by each database backend.
@@ -33,5 +37,11 @@ protected:
 };
 
 [[nodiscard]] std::unique_ptr<DatabaseConnection> makeScriptedConnection(DatabaseScript& script);
+
+// MACRO: set by src/backend/CMakeLists.txt only when the postgres backend is built (spec 030-02 D4)
+#if defined(ATUGCC_BACKEND_POSTGRES)
+[[nodiscard]] Expected<std::unique_ptr<DatabaseConnection>> makePostgresConnection(std::string_view conninfo,
+                                                                                 core::Logger* logger);
+#endif
 
 } // namespace atugcc::backend::detail

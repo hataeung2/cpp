@@ -17,8 +17,6 @@ Every follow-up or non-blocking finding gets a `KI-NNN` id here and is referred 
 | KI-060 | OPEN | .agent/scripts/naming_check.py (two names on main) | 060-01 | — |
 | KI-061 | OPEN | include/atugcc/core, include/atugcc/pattern (comment-only constraints) | 090-15 | — |
 | KI-063 | OPEN | sample/general_structure (does not compile) | 040-03 | — (user: fix it as a demo, or delete it) |
-| KI-064 | PLANNED | sample/sql_postgre.hpp (connection string in code) | 030-03 | 030-02 |
-| KI-065 | PLANNED | CMakeLists.txt / Windows link with libpqxx (LNK2005) | 030-03 | 030-02 |
 | KI-068 | OPEN | .agent/scripts/subagent_run.py (`argon` alias: model gone from agy) | 030-01 | — |
 
 ## KI-001 — `docs/cpp_evolution` pages referenced but missing
@@ -68,14 +66,6 @@ Each change is an API change of that header, so the header's own task decides it
 ## KI-063 — `sample/general_structure/hardware_interfacing_system.hpp` does not compile
 No file included it before 040-03, so it was never built. Included in `main.cpp` for a `hardware` demo, it fails on MSVC: `SystemSyncService` uses `ISystem` before its declaration at line 79 (lines 34, 37, 41), and `MainScheduler` cannot be created because it does not override `ISystem::getState` / `setState` (line 194). It also has `using namespace std;` at file scope (line 16) and discards a `[[nodiscard]]` value (line 70). `recipe_mgr.hpp` next to it was not checked. 040-03 left the demo out (spec History).
 **Next**: the user decides: finish the sketch as a `hardware` demo of the sample console, or delete `sample/general_structure/`.
-
-## KI-064 — Connection string with a password in `sample/sql_postgre.hpp`
-The `postgres` demo opens `pqxx::connection` with a literal string that holds the database name, user and password. The Core rule says no connection strings in code. 030-03 only changed how libpqxx is found (spec 030-03 Assumption 7).
-**Next**: 030-02 (pqxx backend) reads the connection from configuration (environment variable or a git-ignored file) and the demo uses it.
-
-## KI-065 — Windows: a target that links the libpqxx DLL fails with LNK2005
-vcpkg builds libpqxx for `x64-windows` as a DLL. `pqxx::zview` and `pqxx::prepped` are `PQXX_LIBEXPORT` classes derived from `std::string_view`, so MSVC exports the base's members from `pqxx.dll`. `atugcc_sample` also links `atugcc_core`, whose objects (first `memory_dump.cpp.obj`) define the same `std::basic_string_view<char>` members: LNK2005, LNK1169. Configure works, every other target builds; Linux (shared `.so`) links and runs.
-**Next**: 030-02 (user decision 2026-12-04). Candidates: libpqxx and libpq static on Windows through an overlay triplet only when PQXX is on, or pqxx inside the backend's own library whose interface carries no pqxx or `std` types (both together are possible). Not `/FORCE:MULTIPLE`.
 
 ## KI-068 — `argon` alias in `subagent_run.py` names a model agy no longer offers
 `gemini-4-argon-high` is not in agy's model list (found 2026-12-04 with `flash`, which was moved to `gemini-4-hydrogen-medium`). The implementer chain step 3 and the reviewer chain step 2 (delegation.md §6) fail with "model is not recognized" until it is changed.
