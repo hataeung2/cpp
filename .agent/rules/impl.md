@@ -97,6 +97,7 @@ Systems outside the engine that wrap an external service (first: `Database`). Th
 - **Rule 6 becomes `scripted`**: every system has a backend that is always built, has no external dependency and is deterministic: the caller scripts the answers in a `DatabaseScript`, which also records every statement the backend sent (`received()`, `toString`). Answering takes `core::PassKey<detail::BackendAccess>` (`src/backend/backend_access.hpp`). Tests, CI and lessons run on it.
 - **Not applied**: 7 boundary granularity (one statement is one boundary call), 8 main thread (a facade is safe from several threads: a mutex serialises calls), 11 handles, 12 app and phases.
 - **Secrets**: a connection string or a parameter value is never logged (it may hold a password).
+- **Real backends** (spec [030-02](/docs/specs/030_02_postgres_backend.md), first: `postgres`): a backend that needs a vcpkg feature is selected before `project()` in the root `CMakeLists.txt` (the vcpkg feature is chosen there); its third-party library links `PRIVATE` to `atugcc_backend` and a `PRIVATE` compile definition (`ATUGCC_BACKEND_<NAME>`) is the only switch the facade sees. Its tests read the server from an environment variable (`ATUGCC_TEST_PG_CONNECTION`) and `GTEST_SKIP()` with the reason when it is unset, so CI runs without a server. A demo or test never holds a connection string in code.
 
 ## 6. C++ Standard Version Documentation
 * When introducing a C++20/23 feature that replaces a pre-C++20 pattern:

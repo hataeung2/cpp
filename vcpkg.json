@@ -7,7 +7,7 @@
   ],
   "features": {
     "pqxx": {
-      "description": "PostgreSQL client (libpqxx with libpq), turned on by ATUGCC_ENABLE_PQXX",
+      "description": "PostgreSQL client (libpqxx with libpq), selected by ATUGCC_BACKEND_DATABASE_BACKENDS=scripted;postgres",
       "dependencies": [
         "libpqxx"
       ]

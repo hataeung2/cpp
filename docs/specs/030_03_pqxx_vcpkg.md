@@ -94,7 +94,7 @@ libpqxx (BSD-3) and libpq (PostgreSQL licence) through vcpkg feature `pqxx` or s
 ## 10. Context & References
 - [CMakeLists.txt](/CMakeLists.txt) (vcpkg toolchain block, PQXX block, `atugcc_sample`)
 - [vcpkg.json](/vcpkg.json), [vcpkg-configuration.json](/vcpkg-configuration.json)
-- [sample/sql_postgre.hpp](/sample/sql_postgre.hpp), [main.cpp](/main.cpp) (`postgres` demo)
+- `sample/sql_postgre.hpp` (deleted in 030-02), [main.cpp](/main.cpp) (`postgres` demo)
 - [KI-009](/docs/known_issues.md)
 
 ## 11. Implementation Plan

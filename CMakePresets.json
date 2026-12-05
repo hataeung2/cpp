@@ -18,7 +18,6 @@
 
         "CMAKE_CXX_SCAN_FOR_MODULES": "ON",
 
-        "ATUGCC_ENABLE_PQXX": "OFF",
         "ATUGCC_WARNINGS_AS_ERRORS": "ON"
       }
     },

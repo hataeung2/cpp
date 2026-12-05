@@ -35,11 +35,11 @@ sudo apt-get install -y libboost-dev
 ```
 
 ### 4. (Optional) PostgreSQL dependency
-With `ATUGCC_ENABLE_PQXX=ON` the build needs libpqxx. Without vcpkg it comes from system packages (found through their CMake config, else pkg-config):
+With the PostgreSQL backend (`ATUGCC_BACKEND_DATABASE_BACKENDS=scripted;postgres`) the build needs libpqxx. Without vcpkg it comes from system packages (found through their CMake config, else pkg-config):
 ```bash
 sudo apt-get install -y libpqxx-dev pkg-config
 ```
-With a vcpkg root set, the manifest feature `pqxx` installs it instead. The option is off in `CMakePresets.json`; copy `CMakeUserPresets.example.json` to `CMakeUserPresets.json` and build the preset `linux-x64-debug-pqxx` (root README, Environment-Specific Configuration).
+With a vcpkg root set, the manifest feature `pqxx` installs it instead. The backend is off in `CMakePresets.json`; copy `CMakeUserPresets.example.json` to `CMakeUserPresets.json` and build the preset `linux-x64-debug-postgres` (or `linux-x64-tsan-postgres`). The Postgres tests run when `ATUGCC_TEST_PG_CONNECTION` names a server (libpq conninfo, e.g. `host=127.0.0.1 port=5432 dbname=atug user=aadm`, password in `PGPASSWORD` or `~/.pgpass`) and skip otherwise (root README, Environment-Specific Configuration).
 
 ### 5. Check the versions
 ```bash

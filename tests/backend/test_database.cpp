@@ -1,5 +1,6 @@
 #include <gtest/gtest.h>
 
+#include <algorithm>
 #include <array>
 #include <atomic>
 #include <concepts>
@@ -65,17 +66,26 @@ TEST(Database, CreateScriptedWithoutScriptFailsInvalidConfig) {
     EXPECT_EQ(db.error(), BackendError::InvalidConfig);
 }
 
-TEST(Database, CreatePostgresReturnsBackendNotBuilt) {
+// Holds in every build (spec 030-02): Postgres is listed exactly when create() does not answer
+// BackendNotBuilt. An unreachable server keeps the built case fast and server-free.
+TEST(Database, PostgresIsListedExactlyWhenBuilt) {
+    const auto backends = Database::availableBackends();
+    const bool listed = std::ranges::find(backends, DatabaseBackend::Postgres) != backends.end();
+
     const auto db = Database::create({
         .backend = DatabaseBackend::Postgres,
+        .connection = "host=127.0.0.1 port=1 connect_timeout=2",
     });
     ASSERT_FALSE(db.has_value());
-    EXPECT_EQ(db.error(), BackendError::BackendNotBuilt);
+    EXPECT_EQ(db.error(), listed ? BackendError::ConnectFailed : BackendError::BackendNotBuilt);
 }
 
-TEST(Database, AvailableBackendsContainsOnlyScripted) {
-    const std::vector<DatabaseBackend> expected{DatabaseBackend::Scripted};
-    EXPECT_EQ(Database::availableBackends(), expected);
+TEST(Database, AvailableBackendsListScriptedFirstAndEachOnce) {
+    const auto backends = Database::availableBackends();
+    ASSERT_FALSE(backends.empty());
+    EXPECT_EQ(backends.front(), DatabaseBackend::Scripted);
+    EXPECT_EQ(std::ranges::count(backends, DatabaseBackend::Scripted), 1);
+    EXPECT_LE(std::ranges::count(backends, DatabaseBackend::Postgres), 1);
 }
 
 TEST(Database, MovedFromReturnsConnectFailed) {

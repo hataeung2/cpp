@@ -2,43 +2,62 @@
   "version": 6,
   "configurePresets": [
     {
-      "name": "windows-x64-debug-pqxx",
+      "name": "windows-x64-debug-postgres",
       "displayName": "Windows x64 Debug + PostgreSQL",
       "inherits": "windows-x64-debug",
       "cacheVariables": {
-        "ATUGCC_ENABLE_PQXX": "ON"
+        "ATUGCC_BACKEND_DATABASE_BACKENDS": "scripted;postgres"
       }
     },
     {
-      "name": "linux-x64-debug-pqxx",
+      "name": "linux-x64-debug-postgres",
       "displayName": "Linux x64 Debug + PostgreSQL",
       "inherits": "linux-x64-debug",
       "cacheVariables": {
-        "ATUGCC_ENABLE_PQXX": "ON"
+        "ATUGCC_BACKEND_DATABASE_BACKENDS": "scripted;postgres"
+      }
+    },
+    {
+      "name": "linux-x64-tsan-postgres",
+      "displayName": "Linux x64 TSan + PostgreSQL",
+      "inherits": "linux-x64-tsan",
+      "cacheVariables": {
+        "ATUGCC_BACKEND_DATABASE_BACKENDS": "scripted;postgres"
       }
     }
   ],
   "buildPresets": [
     {
-      "name": "windows-x64-debug-pqxx",
-      "configurePreset": "windows-x64-debug-pqxx"
+      "name": "windows-x64-debug-postgres",
+      "configurePreset": "windows-x64-debug-postgres"
     },
     {
-      "name": "linux-x64-debug-pqxx",
-      "configurePreset": "linux-x64-debug-pqxx"
+      "name": "linux-x64-debug-postgres",
+      "configurePreset": "linux-x64-debug-postgres"
+    },
+    {
+      "name": "linux-x64-tsan-postgres",
+      "configurePreset": "linux-x64-tsan-postgres"
     }
   ],
   "testPresets": [
     {
-      "name": "windows-x64-debug-pqxx",
-      "configurePreset": "windows-x64-debug-pqxx",
+      "name": "windows-x64-debug-postgres",
+      "configurePreset": "windows-x64-debug-postgres",
       "output": {
         "outputOnFailure": true
       }
     },
     {
-      "name": "linux-x64-debug-pqxx",
-      "configurePreset": "linux-x64-debug-pqxx",
+      "name": "linux-x64-debug-postgres",
+      "configurePreset": "linux-x64-debug-postgres",
+      "output": {
+        "outputOnFailure": true
+      }
+    },
+    {
+      "name": "linux-x64-tsan-postgres",
+      "configurePreset": "linux-x64-tsan-postgres",
       "output": {
         "outputOnFailure": true
       }
